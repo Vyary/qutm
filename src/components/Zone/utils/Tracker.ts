@@ -56,10 +56,18 @@ const saveTracker = async () => {
   info("tracker saved");
 };
 
-const loadTracker = async () => {
-  const s = await store.get<Tracker>("tracker");
-  if (s) setTracker(() => s);
-};
+let loading: Promise<void> | undefined;
+
+export const loadTracker = () =>
+  (loading ??= store
+    .get<Tracker>("tracker")
+    .then((s) => {
+      if (s) setTracker(() => s);
+    })
+    .catch((e) => {
+      error(String(e));
+      loading = undefined;
+    }));
 
 export const setFlag = (quote: string) => {
   setTracker((s) => {

@@ -18,7 +18,7 @@ import { clearInventory } from "../Inventory/InventoryState";
 import { startTour } from "../Help/Tour";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 import { resetTracker } from "../Zone/utils/Tracker";
-import { resetLayoutZone, setLayoutZone } from "../Layout/LayoutState";
+import { resetLayoutZone } from "../Layout/LayoutState";
 
 const TEXT_SIZES = [
   "text-xs",

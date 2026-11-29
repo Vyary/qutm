@@ -50,7 +50,9 @@ export const inventoryTotal = createMemo(() => {
 });
 
 export const addItem = (item: { name: string; quantity: number }) => {
-  if (!overviews[item.name].prices) return;
+  const overview = overviews[item.name];
+  if (!overview?.prices) return;
+
   setInventory((s) => {
     s[item.name] = item.quantity;
   });
@@ -73,10 +75,18 @@ export const saveInventory = async () => {
   info("inventory saved");
 };
 
-export const loadInventory = async () => {
-  const inv = await store.get<inventoryRecord>("inventory");
-  if (inv) setInventory(() => inv);
-};
+let loading: Promise<void> | undefined;
+
+export const loadInventory = () =>
+  (loading ??= store
+    .get<inventoryRecord>("inventory")
+    .then((inv) => {
+      if (inv) setInventory(() => inv);
+    })
+    .catch((e) => {
+      error(String(e));
+      loading = undefined;
+    }));
 
 const simpleParseItem = (itemString: string) => {
   const lines = itemString

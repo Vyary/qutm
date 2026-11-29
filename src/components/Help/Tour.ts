@@ -2,16 +2,28 @@ import { Driver, driver, DriveStep } from "driver.js";
 import { createSignal, flush } from "solid-js";
 import "driver.js/dist/driver.css";
 import "./driver-theme.css";
-import { setShowZone, showZone } from "../Zone/Zone";
+import { showZone } from "../Zone/Zone";
 import { showLayout } from "../Layout/Layout";
 import { showInventory } from "../Inventory/Inventory";
 import { showPrice } from "../Price/Price";
-import { changeZone, removeLastZone } from "../Zone/utils/Tracker";
-import { changeLayout, layoutZone } from "../Layout/LayoutState";
+import { changeZone, loadTracker, removeLastZone } from "../Zone/utils/Tracker";
+import { changeLayout, layoutZone, loadLayouts } from "../Layout/LayoutState";
 import { emptyItem, setItem } from "../Price/utils/PriceState";
-import { addItem, clearInventory, filtered } from "../Inventory/InventoryState";
+import {
+  addItem,
+  clearInventory,
+  filtered,
+  loadInventory,
+} from "../Inventory/InventoryState";
 import { enablePassthrough } from "@/lib/Passthrough";
-import { character, setCharacterLevel } from "../Zone/utils/Character";
+import { loadOverviews } from "@/lib/Overviews";
+import {
+  character,
+  loadCharacter,
+  setCharacterLevel,
+} from "../Zone/utils/Character";
+import { loadTowns } from "../Zone/utils/Towns";
+import { loadGuide } from "../Zone/utils/Guide";
 import { error } from "@tauri-apps/plugin-log";
 
 export const [activeTour, setActiveTour] = createSignal(false);
@@ -20,14 +32,16 @@ let prevZone: string = "";
 let invWasEmpty = false;
 let noLevel = false;
 
-export const startTour = (category: string) => {
+export const startTour = async (category: string) => {
   try {
     if (activeTour()) return;
 
     setActiveTour(true);
 
+    const steps = await createSteps(category);
+
     instance = driver({
-      steps: createSteps(category),
+      steps,
       popoverClass: "driverjs-theme",
       overlayColor: "oklch(8% 0.012 280)",
       stagePadding: 8,
@@ -36,19 +50,25 @@ export const startTour = (category: string) => {
       progressText: "{{current}} of {{total}}",
       allowClose: true,
       allowKeyboardControl: true,
+      waitForElement: 2000,
       onDestroyed: () => cleanUp(),
     });
 
     instance.drive();
   } catch (e) {
     error(`failed to do tour: ${e}`);
+    setActiveTour(false);
+    enablePassthrough();
   }
 };
 
 const cleanUp = () => {
   if (showZone()) {
     removeLastZone();
-    if (noLevel) setCharacterLevel(0);
+    if (noLevel) {
+      setCharacterLevel(0);
+      noLevel = false;
+    }
   }
   if (showLayout()) changeLayout(prevZone);
   if (showPrice()) setItem(() => emptyItem);
@@ -61,7 +81,7 @@ const cleanUp = () => {
   enablePassthrough();
 };
 
-const createSteps = (category: string): DriveStep[] => {
+const createSteps = async (category: string): Promise<DriveStep[]> => {
   let steps: DriveStep[] = [];
 
   if (category === "complete") {
@@ -99,12 +119,20 @@ const createSteps = (category: string): DriveStep[] => {
   }
 
   if ((showZone() && category === "complete") || category === "zone") {
+    // The widget can mount before its persisted stores finish loading, and the
+    // loads would overwrite the example zone below. Wait for them first.
+    await Promise.all([
+      loadTowns(),
+      loadGuide(),
+      loadTracker(),
+      loadCharacter(),
+    ]);
+
     changeZone("G1_2");
     if (character.level === 0) {
       setCharacterLevel(9);
       noLevel = true;
     }
-    if (category === "zone") flush();
 
     steps.push(
       {
@@ -138,9 +166,10 @@ const createSteps = (category: string): DriveStep[] => {
   }
 
   if ((showLayout() && category === "complete") || category === "layout") {
+    await loadLayouts();
+
     prevZone = layoutZone();
     changeLayout("G1_2");
-    if (category === "layout") flush();
 
     steps.push(
       {
@@ -166,7 +195,6 @@ const createSteps = (category: string): DriveStep[] => {
 
   if ((showPrice() && category === "complete") || category === "price") {
     setItem(() => ring);
-    if (category === "price") flush();
 
     steps.push({
       element: "#price",
@@ -183,13 +211,13 @@ const createSteps = (category: string): DriveStep[] => {
     (showInventory() && category === "complete") ||
     category === "inventory"
   ) {
+    await Promise.all([loadInventory(), loadOverviews()]);
+
     if (filtered().length <= 0) {
       invWasEmpty = true;
       addItem({ name: "Mirror of Kalandra", quantity: 1 });
       addItem({ name: "Divine Orb", quantity: 365 });
     }
-
-    if (category === "inventory") flush();
 
     steps.push({
       element: "#inventory",
@@ -209,6 +237,8 @@ const createSteps = (category: string): DriveStep[] => {
         "Time to get back to the game. You can replay this tour anytime from Settings → Help & tutorials.",
     },
   });
+
+  flush();
 
   return steps;
 };

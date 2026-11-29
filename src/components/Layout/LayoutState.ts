@@ -231,24 +231,30 @@ export const saveLayouts = async () => {
   info("layouts saved");
 };
 
-export const loadLayouts = async () => {
-  const [layouts, layoutZone] = await Promise.all([
+let loadingLayouts: Promise<void> | undefined;
+
+export const loadLayouts = () =>
+  (loadingLayouts ??= Promise.all([
     store.get<Layouts>("layouts"),
     store.get<string>("layoutZone"),
-  ]);
+  ])
+    .then(([layouts, layoutZone]) => {
+      if (layoutZone) {
+        setLayoutZone(() => layoutZone);
+      }
 
-  if (layoutZone) {
-    setLayoutZone(() => layoutZone);
-  }
+      if (layouts) {
+        setLayouts(() => layouts);
+        return;
+      }
 
-  if (layouts) {
-    setLayouts(() => layouts);
-    return;
-  }
-
-  setLayouts(() => layoutsJson);
-  saveLayouts();
-};
+      setLayouts(() => layoutsJson);
+      saveLayouts();
+    })
+    .catch((e) => {
+      error(String(e));
+      loadingLayouts = undefined;
+    }));
 
 export const exportLayouts = async () => {
   try {

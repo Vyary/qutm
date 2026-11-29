@@ -33,17 +33,24 @@ export const saveGuide = async () => {
   info("guide saved");
 };
 
-export const loadGuide = async () => {
-  const guide = await store.get<GuideStore>("guide");
+let loading: Promise<void> | undefined;
 
-  if (guide) {
-    setGuide(() => guide);
-    return;
-  }
+export const loadGuide = () =>
+  (loading ??= store
+    .get<GuideStore>("guide")
+    .then((guide) => {
+      if (guide) {
+        setGuide(() => guide);
+        return;
+      }
 
-  setGuide(() => guideJson);
-  saveGuide();
-};
+      setGuide(() => guideJson);
+      saveGuide();
+    })
+    .catch((e) => {
+      error(String(e));
+      loading = undefined;
+    }));
 
 export const addGroup = (zone: string) => {
   setGuide((s) => {

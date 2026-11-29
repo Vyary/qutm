@@ -62,10 +62,18 @@ const saveCharacter = async () => {
   info("character saved");
 };
 
-const loadCharacter = async () => {
-  const s = await store.get<Character>("character");
-  if (s) setCharacter(() => s);
-};
+let loading: Promise<void> | undefined;
+
+export const loadCharacter = () =>
+  (loading ??= store
+    .get<Character>("character")
+    .then((s) => {
+      if (s) setCharacter(() => s);
+    })
+    .catch((e) => {
+      error(String(e));
+      loading = undefined;
+    }));
 
 export const resetCharacter = () => {
   setCharacter((s) => {
