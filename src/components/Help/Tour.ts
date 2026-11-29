@@ -50,7 +50,6 @@ export const startTour = async (category: string) => {
       progressText: "{{current}} of {{total}}",
       allowClose: true,
       allowKeyboardControl: true,
-      waitForElement: 2000,
       onDestroyed: () => cleanUp(),
     });
 
