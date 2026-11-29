@@ -1,7 +1,11 @@
 import { filePath, selectFile } from "@/lib/File";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { ShortcutRecorder } from "../ShortcutRecorder";
-import { character, setCharacterName } from "../Zone/utils/Character";
+import {
+  character,
+  resetCharacter,
+  setCharacterName,
+} from "../Zone/utils/Character";
 import { setShowZone, showZone } from "../Zone/Zone";
 import { setShowLayout, showLayout } from "../Layout/Layout";
 import { setShowInventory, showInventory } from "../Inventory/Inventory";
@@ -13,6 +17,8 @@ import { enablePassthrough } from "@/lib/Passthrough";
 import { clearInventory } from "../Inventory/InventoryState";
 import { startTour } from "../Help/Tour";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
+import { resetTracker } from "../Zone/utils/Tracker";
+import { resetLayoutZone, setLayoutZone } from "../Layout/LayoutState";
 
 const TEXT_SIZES = [
   "text-xs",
@@ -155,6 +161,20 @@ export function Settings() {
                 show={showZone}
                 setShow={setShowZone}
               />
+              <Show when={showZone()}>
+                <div>
+                  <button
+                    class="btn btn-soft btn-sm"
+                    onClick={() => {
+                      resetTracker();
+                      resetLayoutZone();
+                      resetCharacter();
+                    }}
+                  >
+                    Clear Progression
+                  </button>
+                </div>
+              </Show>
               <div class="border-t border-base-content/10" />
               <WidgetToggle
                 label="Layout"
@@ -162,6 +182,7 @@ export function Settings() {
                 show={showLayout}
                 setShow={setShowLayout}
               />
+              <div class="border-t border-base-content/10" />
               <WidgetToggle
                 label="Price"
                 description="Check item price"

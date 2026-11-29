@@ -2,7 +2,7 @@ import { Driver, driver, DriveStep } from "driver.js";
 import { createSignal, flush } from "solid-js";
 import "driver.js/dist/driver.css";
 import "./driver-theme.css";
-import { showZone } from "../Zone/Zone";
+import { setShowZone, showZone } from "../Zone/Zone";
 import { showLayout } from "../Layout/Layout";
 import { showInventory } from "../Inventory/Inventory";
 import { showPrice } from "../Price/Price";
@@ -98,7 +98,7 @@ const createSteps = (category: string): DriveStep[] => {
     );
   }
 
-  if (showZone() && (category === "complete" || category === "zone")) {
+  if ((showZone() && category === "complete") || category === "zone") {
     changeZone("G1_2");
     if (character.level === 0) {
       setCharacterLevel(9);
@@ -137,7 +137,7 @@ const createSteps = (category: string): DriveStep[] => {
     );
   }
 
-  if (showLayout() && (category === "complete" || category === "layout")) {
+  if ((showLayout() && category === "complete") || category === "layout") {
     prevZone = layoutZone();
     changeLayout("G1_2");
     if (category === "layout") flush();
@@ -164,7 +164,7 @@ const createSteps = (category: string): DriveStep[] => {
     );
   }
 
-  if (showPrice() && (category === "complete" || category === "price")) {
+  if ((showPrice() && category === "complete") || category === "price") {
     setItem(() => ring);
     if (category === "price") flush();
 
@@ -180,8 +180,8 @@ const createSteps = (category: string): DriveStep[] => {
   }
 
   if (
-    showInventory() &&
-    (category === "complete" || category === "inventory")
+    (showInventory() && category === "complete") ||
+    category === "inventory"
   ) {
     if (filtered().length <= 0) {
       invWasEmpty = true;

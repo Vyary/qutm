@@ -66,3 +66,13 @@ const loadCharacter = async () => {
   const s = await store.get<Character>("character");
   if (s) setCharacter(() => s);
 };
+
+export const resetCharacter = () => {
+  setCharacter((s) => {
+    s.name = "";
+    s.class = "";
+    s.level = 0;
+  });
+
+  store.delete("character");
+};

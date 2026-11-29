@@ -18,6 +18,7 @@ import {
 } from "../Settings/Settings";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 import DOMPurify from "dompurify";
+import { activeTour } from "../Help/Tour";
 
 export const [showZone, setShowZone, hydrateZone] = createPersistedSignal(
   "showZone",

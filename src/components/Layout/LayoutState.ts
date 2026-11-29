@@ -172,14 +172,12 @@ export const removeIcon = (layoutIndex: number, iconIndex: number) => {
     layout.icons.splice(iconIndex, 1);
     layout.lines = layout.lines
       .filter(
-        (line) =>
-          line.fromIconId !== iconIndex && line.toIconId !== iconIndex,
+        (line) => line.fromIconId !== iconIndex && line.toIconId !== iconIndex,
       )
       .map((line) => ({
         fromIconId:
           line.fromIconId > iconIndex ? line.fromIconId - 1 : line.fromIconId,
-        toIconId:
-          line.toIconId > iconIndex ? line.toIconId - 1 : line.toIconId,
+        toIconId: line.toIconId > iconIndex ? line.toIconId - 1 : line.toIconId,
       }));
   });
 };
@@ -219,6 +217,11 @@ export const deleteLines = (layoutIndex: number) => {
     if (!layout) return;
     layout.lines = [];
   });
+};
+
+export const resetLayoutZone = () => {
+  setLayoutZone("");
+  store.delete("layoutZone");
 };
 
 export const saveLayouts = async () => {

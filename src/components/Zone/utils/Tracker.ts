@@ -83,3 +83,15 @@ export const removeLastZone = () => {
     s.prevZone = s.history[1] ?? "";
   });
 };
+
+export const resetTracker = () => {
+  setTracker((s) => {
+    s.zone = "";
+    s.zoneLevel = 0;
+    s.prevZone = "";
+    s.history = [];
+    s.flags = {};
+  });
+
+  store.delete("tracker");
+};

@@ -7,8 +7,19 @@ import { disablePassthrough, togglePassthrough } from "./Passthrough";
 import { store } from "./Store";
 import { exit, relaunch } from "@tauri-apps/plugin-process";
 import { exportGuide, importGuide } from "@/components/Zone/utils/Guide";
-import { importLayouts } from "@/components/Layout/LayoutState";
+import {
+  exportLayouts,
+  importLayouts,
+  resetLayoutZone,
+} from "@/components/Layout/LayoutState";
 import { setShowSettings } from "@/components/Settings/Settings";
+import { resetTracker } from "@/components/Zone/utils/Tracker";
+import { resetCharacter } from "@/components/Zone/utils/Character";
+import { startTour } from "@/components/Help/Tour";
+import { setShowZone } from "@/components/Zone/Zone";
+import { setShowLayout } from "@/components/Layout/Layout";
+import { setShowPrice } from "@/components/Price/Price";
+import { setShowInventory } from "@/components/Inventory/Inventory";
 
 export async function trayIcon() {
   try {
@@ -28,6 +39,11 @@ export async function trayIcon() {
           action: importGuide,
         },
         {
+          id: "export_layouts",
+          text: "Export Layouts",
+          action: exportLayouts,
+        },
+        {
           id: "import_layouts",
           text: "Import Layouts",
           action: importLayouts,
@@ -35,9 +51,73 @@ export async function trayIcon() {
       ],
     });
 
+    const tourMenu = await Submenu.new({
+      text: "Tour Options...",
+      items: [
+        {
+          id: "complete_tour",
+          text: "Complete tour",
+          action: () => {
+            setShowSettings(false);
+            disablePassthrough();
+            startTour("complete");
+          },
+        },
+        {
+          id: "zone_tour",
+          text: "Zone widget",
+          action: () => {
+            setShowZone(true);
+            setShowSettings(false);
+            disablePassthrough();
+            startTour("zone");
+          },
+        },
+        {
+          id: "layout_tour",
+          text: "Layout widget",
+          action: () => {
+            setShowLayout(true);
+            setShowSettings(false);
+            disablePassthrough();
+            startTour("layout");
+          },
+        },
+        {
+          id: "price_tour",
+          text: "Price widget",
+          action: () => {
+            setShowPrice(true);
+            setShowSettings(false);
+            disablePassthrough();
+            startTour("price");
+          },
+        },
+        {
+          id: "inventory_tour",
+          text: "Inventory widget",
+          action: async () => {
+            setShowInventory(true);
+            setShowSettings(false);
+            disablePassthrough();
+            startTour("inventory");
+          },
+        },
+      ],
+    });
+
     const dataSubmenu = await Submenu.new({
       text: "Advanced Storage Options...",
       items: [
+        {
+          id: "clear_progression",
+          text: "Clear Progression",
+          action: () => {
+            resetTracker();
+            resetLayoutZone();
+            resetCharacter();
+          },
+        },
         {
           id: "clear_all_data",
           text: "Factory Reset All Data",
@@ -59,6 +139,8 @@ export async function trayIcon() {
             disablePassthrough();
           },
         },
+        tourMenu,
+        sep,
         exportImportSubmenu,
         sep,
         dataSubmenu,
