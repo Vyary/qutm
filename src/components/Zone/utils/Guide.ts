@@ -26,14 +26,14 @@ type GuideStore = Record<
 
 export const [guide, setGuide] = createStore<GuideStore>({});
 
+let loading: Promise<void> | undefined;
+
 export const saveGuide = async () => {
   flush();
   await store.set("guide", guide);
   await store.save();
   info("guide saved");
 };
-
-let loading: Promise<void> | undefined;
 
 export const loadGuide = () =>
   (loading ??= store

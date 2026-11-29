@@ -36,6 +36,7 @@ export const [layouts, setLayouts] = createStore<Layouts>({});
 export const [layoutZone, setLayoutZone] = createSignal("");
 
 let listening: Promise<() => void> | undefined;
+let loadingLayouts: Promise<void> | undefined;
 
 export const initLayoutTracker = () => {
   loadLayouts();
@@ -230,8 +231,6 @@ export const saveLayouts = async () => {
   await store.save();
   info("layouts saved");
 };
-
-let loadingLayouts: Promise<void> | undefined;
 
 export const loadLayouts = () =>
   (loadingLayouts ??= Promise.all([

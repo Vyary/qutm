@@ -10,6 +10,8 @@ type inventoryRecord = Record<string, number>;
 
 export const [inventory, setInventory] = createStore<inventoryRecord>({});
 
+let loading: Promise<void> | undefined;
+
 export const filtered = createMemo(() =>
   Object.entries(inventory).filter((el) => overviews[el[0]]),
 );
@@ -74,8 +76,6 @@ export const saveInventory = async () => {
   await store.save();
   info("inventory saved");
 };
-
-let loading: Promise<void> | undefined;
 
 export const loadInventory = () =>
   (loading ??= store

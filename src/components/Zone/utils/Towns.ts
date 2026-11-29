@@ -6,12 +6,12 @@ import { error } from "@tauri-apps/plugin-log";
 type Towns = Record<string, string>;
 export const [towns, setTowns] = createStore<Towns>({});
 
+let loading: Promise<void> | undefined;
+
 const saveTowns = async (t: Towns) => {
   await store.set("towns", t);
   await store.save();
 };
-
-let loading: Promise<void> | undefined;
 
 export const loadTowns = () =>
   (loading ??= store

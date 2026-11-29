@@ -16,6 +16,7 @@ export const [character, setCharacter] = createStore<Character>({
 });
 
 let listening: Promise<() => void> | undefined;
+let loading: Promise<void> | undefined;
 
 export const initCharacterTracker = () => {
   loadCharacter();
@@ -61,8 +62,6 @@ const saveCharacter = async () => {
   await store.save();
   info("character saved");
 };
-
-let loading: Promise<void> | undefined;
 
 export const loadCharacter = () =>
   (loading ??= store

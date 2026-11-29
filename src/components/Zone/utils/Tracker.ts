@@ -25,6 +25,7 @@ export const [tracker, setTracker] = createStore<Tracker>({
 });
 
 let listening: Promise<() => void> | undefined;
+let loading: Promise<void> | undefined;
 
 export const initTracker = () => {
   loadTracker();
@@ -55,8 +56,6 @@ const saveTracker = async () => {
   await store.save();
   info("tracker saved");
 };
-
-let loading: Promise<void> | undefined;
 
 export const loadTracker = () =>
   (loading ??= store
