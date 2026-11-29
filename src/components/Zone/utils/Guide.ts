@@ -26,6 +26,8 @@ type GuideStore = Record<
 
 export const [guide, setGuide] = createStore<GuideStore>({});
 
+let loading: Promise<void> | undefined;
+
 export const saveGuide = async () => {
   flush();
   await store.set("guide", guide);
@@ -33,17 +35,22 @@ export const saveGuide = async () => {
   info("guide saved");
 };
 
-export const loadGuide = async () => {
-  const guide = await store.get<GuideStore>("guide");
+export const loadGuide = () =>
+  (loading ??= store
+    .get<GuideStore>("guide")
+    .then((guide) => {
+      if (guide) {
+        setGuide(() => guide);
+        return;
+      }
 
-  if (guide) {
-    setGuide(() => guide);
-    return;
-  }
-
-  setGuide(() => guideJson);
-  saveGuide();
-};
+      setGuide(() => guideJson);
+      saveGuide();
+    })
+    .catch((e) => {
+      error(String(e));
+      loading = undefined;
+    }));
 
 export const addGroup = (zone: string) => {
   setGuide((s) => {

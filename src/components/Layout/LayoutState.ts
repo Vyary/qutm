@@ -36,6 +36,7 @@ export const [layouts, setLayouts] = createStore<Layouts>({});
 export const [layoutZone, setLayoutZone] = createSignal("");
 
 let listening: Promise<() => void> | undefined;
+let loadingLayouts: Promise<void> | undefined;
 
 export const initLayoutTracker = () => {
   loadLayouts();
@@ -172,14 +173,12 @@ export const removeIcon = (layoutIndex: number, iconIndex: number) => {
     layout.icons.splice(iconIndex, 1);
     layout.lines = layout.lines
       .filter(
-        (line) =>
-          line.fromIconId !== iconIndex && line.toIconId !== iconIndex,
+        (line) => line.fromIconId !== iconIndex && line.toIconId !== iconIndex,
       )
       .map((line) => ({
         fromIconId:
           line.fromIconId > iconIndex ? line.fromIconId - 1 : line.fromIconId,
-        toIconId:
-          line.toIconId > iconIndex ? line.toIconId - 1 : line.toIconId,
+        toIconId: line.toIconId > iconIndex ? line.toIconId - 1 : line.toIconId,
       }));
   });
 };
@@ -221,6 +220,11 @@ export const deleteLines = (layoutIndex: number) => {
   });
 };
 
+export const resetLayoutZone = () => {
+  setLayoutZone("");
+  store.delete("layoutZone");
+};
+
 export const saveLayouts = async () => {
   await store.set("layouts", layouts);
   await store.set("layoutZone", layoutZone());
@@ -228,24 +232,28 @@ export const saveLayouts = async () => {
   info("layouts saved");
 };
 
-export const loadLayouts = async () => {
-  const [layouts, layoutZone] = await Promise.all([
+export const loadLayouts = () =>
+  (loadingLayouts ??= Promise.all([
     store.get<Layouts>("layouts"),
     store.get<string>("layoutZone"),
-  ]);
+  ])
+    .then(([layouts, layoutZone]) => {
+      if (layoutZone) {
+        setLayoutZone(() => layoutZone);
+      }
 
-  if (layoutZone) {
-    setLayoutZone(() => layoutZone);
-  }
+      if (layouts) {
+        setLayouts(() => layouts);
+        return;
+      }
 
-  if (layouts) {
-    setLayouts(() => layouts);
-    return;
-  }
-
-  setLayouts(() => layoutsJson);
-  saveLayouts();
-};
+      setLayouts(() => layoutsJson);
+      saveLayouts();
+    })
+    .catch((e) => {
+      error(String(e));
+      loadingLayouts = undefined;
+    }));
 
 export const exportLayouts = async () => {
   try {

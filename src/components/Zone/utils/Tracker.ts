@@ -25,6 +25,7 @@ export const [tracker, setTracker] = createStore<Tracker>({
 });
 
 let listening: Promise<() => void> | undefined;
+let loading: Promise<void> | undefined;
 
 export const initTracker = () => {
   loadTracker();
@@ -56,10 +57,16 @@ const saveTracker = async () => {
   info("tracker saved");
 };
 
-const loadTracker = async () => {
-  const s = await store.get<Tracker>("tracker");
-  if (s) setTracker(() => s);
-};
+export const loadTracker = () =>
+  (loading ??= store
+    .get<Tracker>("tracker")
+    .then((s) => {
+      if (s) setTracker(() => s);
+    })
+    .catch((e) => {
+      error(String(e));
+      loading = undefined;
+    }));
 
 export const setFlag = (quote: string) => {
   setTracker((s) => {
@@ -82,4 +89,16 @@ export const removeLastZone = () => {
     s.zone = s.history[0] ?? "";
     s.prevZone = s.history[1] ?? "";
   });
+};
+
+export const resetTracker = () => {
+  setTracker((s) => {
+    s.zone = "";
+    s.zoneLevel = 0;
+    s.prevZone = "";
+    s.history = [];
+    s.flags = {};
+  });
+
+  store.delete("tracker");
 };

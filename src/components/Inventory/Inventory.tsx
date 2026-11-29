@@ -13,7 +13,7 @@ import {
 import { createShortcut } from "@/lib/Shortcut";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error } from "@tauri-apps/plugin-log";
-import { overviews } from "@/lib/Overviews";
+import { overviews, loadOverviews } from "@/lib/Overviews";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 
 export const [showInventory, setShowInventory, hydrateInventory] =
@@ -24,6 +24,7 @@ export function Inventory() {
 
   const onLoad = () => {
     loadInventory();
+    loadOverviews();
   };
 
   const cleanUp = async () => {
