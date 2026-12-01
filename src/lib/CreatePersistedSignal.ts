@@ -1,6 +1,7 @@
 import { createSignal } from "solid-js";
 import { store } from "./Store";
 import {
+  hydrateAutoWidgetWidth,
   hydrateDev,
   hydrateLeague,
   hydrateRTL,
@@ -35,6 +36,7 @@ export const HydratePersistedSignals = async () => {
     hydrateTextSlider(),
     hydrateDev(),
     hydrateLeague(),
+    hydrateAutoWidgetWidth(),
     hydrateUpdate(),
     hydrateZone(),
     hydrateLayout(),

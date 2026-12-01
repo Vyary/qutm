@@ -63,6 +63,7 @@ export function Layout() {
         id="layout"
         name="layout"
         defaultPos={{ x: 1375, y: 5 }}
+        defaultWidth={260}
         defaultTransparency={25}
         transparencySlider
         extraPanel

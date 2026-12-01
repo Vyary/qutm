@@ -75,6 +75,7 @@ export function Zone() {
       <WidgetBase
         name="zone"
         defaultPos={{ x: 20, y: 170 }}
+        defaultWidth={450}
         defaultTransparency={25}
         transparencySlider
         extraPanel
