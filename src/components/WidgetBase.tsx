@@ -3,13 +3,16 @@ import { store } from "@/lib/Store";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { info } from "@tauri-apps/plugin-log";
 import { createSignal, onSettled, Show, untrack } from "solid-js";
+import { autoWidgetWidth } from "./Settings/Settings";
 
 type Pos = { x: number; y: number };
+const MIN_WIDTH = 200;
 
 export function WidgetBase(props: {
   name: string;
   defaultPos: Pos;
   defaultTransparency: number;
+  defaultWidth: number;
   children: JSX.Element;
   transparencySlider?: boolean;
   extraPanel?: boolean;
@@ -20,6 +23,11 @@ export function WidgetBase(props: {
   const [transparency, setTransparency] = createSignal(
     untrack(() => props.defaultTransparency),
   );
+  const [width, setWidth] = createSignal(untrack(() => props.defaultWidth));
+  const [dragging, setDragging] = createSignal(false);
+  let resizeState:
+    { startX: number; startWidth: number; last: number } | undefined;
+  let resizeFrame = 0;
   let offset: { x: number; y: number; last: Pos } | undefined;
   let container: HTMLDivElement | undefined;
   let frame = 0;
@@ -33,8 +41,10 @@ export function WidgetBase(props: {
   });
 
   const onStart = (e: PointerEvent) => {
+    e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     offset = { x: e.clientX - pos().x, y: e.clientY - pos().y, last: pos() };
+    setDragging(true);
   };
 
   const onMove = (e: PointerEvent) => {
@@ -56,7 +66,51 @@ export function WidgetBase(props: {
     if (!offset) return;
     const last = offset.last;
     offset = undefined;
+    setDragging(false);
     void save("Pos", last);
+  };
+
+  const onResizeStart = (e: PointerEvent) => {
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    resizeState = {
+      startX: e.clientX,
+      startWidth: width(),
+      last: width(),
+    };
+    setDragging(true);
+  };
+
+  const onResizeMove = (e: PointerEvent) => {
+    if (!resizeState) return;
+    const deltaX = e.clientX - resizeState.startX;
+    const maxWidth = window.innerWidth - pos().x;
+
+    resizeState.last = clamp(
+      resizeState.startWidth + deltaX,
+      MIN_WIDTH,
+      maxWidth,
+    );
+
+    if (!resizeFrame) {
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (resizeState) setWidth(resizeState.last);
+      });
+    }
+  };
+
+  const onResizeEnd = () => {
+    if (!resizeState) return;
+    const last = resizeState.last;
+    resizeState = undefined;
+    if (resizeFrame) {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = 0;
+    }
+    setWidth(last);
+    setDragging(false);
+    void save("Width", last);
   };
 
   const updateTransparency = (value: number) => {
@@ -68,21 +122,29 @@ export function WidgetBase(props: {
     }
   };
 
-  const save = async (suffix: "Pos" | "Transparency", value: unknown) => {
+  const save = async (
+    suffix: "Pos" | "Transparency" | "Width",
+    value: unknown,
+  ) => {
     await store.set(`${props.name}${suffix}`, value);
     await store.save();
   };
 
   const load = async () => {
-    const [savedP, savedT] = await Promise.all([
+    const [savedP, savedT, savedW] = await Promise.all([
       store.get<Pos>(`${props.name}Pos`),
       store.get<number>(`${props.name}Transparency`),
+      store.get<number>(`${props.name}Width`),
     ]);
 
     info(`${props.name} loaded pos: ${JSON.stringify(savedP)}`);
 
     if (savedP) setPos(savedP);
     if (savedT) setTransparency(savedT);
+    if (savedW) {
+      info(`saved width for ${props.name}: ${savedW}`);
+      setWidth(savedW);
+    }
   };
 
   onSettled(() => void load());
@@ -90,13 +152,17 @@ export function WidgetBase(props: {
   return (
     <div
       ref={(el) => (container = el)}
-      class="absolute flex items-start gap-2"
-      style={{ left: `${pos().x}px`, top: `${pos().y}px` }}
+      class={["absolute flex items-start gap-2", { "select-none": dragging() }]}
+      style={{
+        left: `${pos().x}px`,
+        top: `${pos().y}px`,
+      }}
     >
       <div
         id={props.id}
-        class="relative h-auto backdrop-blur-md rounded-2xl ring-1 ring-base-content/5"
+        class="relative min-w-0 h-auto backdrop-blur-md rounded-2xl ring-1 ring-base-content/5"
         style={{
+          width: !autoWidgetWidth() ? `${width()}px` : undefined,
           "background-color": `color-mix(in oklch, var(--color-base-200) ${transparency()}%, transparent)`,
         }}
       >
@@ -129,9 +195,41 @@ export function WidgetBase(props: {
               <circle cx="5" cy="15" r="1" />
             </svg>
           </div>
+
+          <Show when={!autoWidgetWidth()}>
+            <div
+              onPointerDown={onResizeStart}
+              onPointerMove={onResizeMove}
+              onPointerUp={onResizeEnd}
+              onPointerCancel={onResizeEnd}
+              class="absolute right-0 top-0 h-full cursor-ew-resize z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-ellipsis-vertical preview-icon"
+              >
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="12" cy="5" r="1" />
+                <circle cx="12" cy="19" r="1" />
+              </svg>
+            </div>
+          </Show>
         </Show>
 
-        <div class="min-h-0 overflow-x-auto flex-1 max-h-230">
+        <div
+          class={[
+            "min-h-0 overflow-x-auto flex-1 max-h-230",
+            { "select-none": dragging() },
+          ]}
+        >
           {props.children}
         </div>
 

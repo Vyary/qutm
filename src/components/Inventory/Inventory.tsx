@@ -58,6 +58,7 @@ export function Inventory() {
         id="inventory"
         name="inventory"
         defaultPos={{ x: 1265, y: 350 }}
+        defaultWidth={600}
         defaultTransparency={90}
         transparencySlider
       >

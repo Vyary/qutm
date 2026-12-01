@@ -45,6 +45,8 @@ export const [league, setLeague, hydrateLeague] = createPersistedSignal(
   "Forbidden Rites",
   "Forbidden Rites",
 );
+export const [autoWidgetWidth, setAutoWidgetWidth, hydrateAutoWidgetWidth] =
+  createPersistedSignal("autoWidgetWidth", false, true);
 
 export const textSize = () => TEXT_SIZES[textSlider()];
 export const textSizeSmall = () => TEXT_SIZES[Math.max(textSlider() - 1, 0)];
@@ -80,7 +82,7 @@ export function Settings() {
       <h2 class="mb-4 border-b border-base-content/10 pb-3 text-sm font-semibold uppercase tracking-widest opacity-80">
         <div class="flex items-center justify-between">
           Settings
-          <span class="text-xs text-base-content/50">v0.8.11</span>
+          <span class="text-xs text-base-content/50">v0.8.12</span>
         </div>
       </h2>
 
@@ -377,6 +379,12 @@ function AppearanceCard() {
         description="Change the Zone Widget text direction"
         checked={RTL()}
         onChange={setRTL}
+      />
+      <ToggleRow
+        label="Auto widget width"
+        description="Let widget choose their width automatically"
+        checked={autoWidgetWidth()}
+        onChange={setAutoWidgetWidth}
       />
     </Card>
   );
