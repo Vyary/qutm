@@ -29,7 +29,7 @@ fn parse_area(line: &str) -> Option<AreaInfo> {
     let (level, rest) = rest.split_once(" area \"")?;
     let code = rest.split_once('"')?.0;
 
-    if code.is_empty() || code.to_ascii_lowercase().contains("hideout") {
+    if code.is_empty() {
         return None;
     }
 

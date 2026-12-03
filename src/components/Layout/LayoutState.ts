@@ -42,7 +42,9 @@ export const initLayoutTracker = () => {
   loadLayouts();
 
   listening ??= listen<AreaEntered>("area-entered", (e) => {
-    setLayoutZone(() => e.payload.code);
+    if (!e.payload.code.toLowerCase().includes("hideout")) {
+      setLayoutZone(() => e.payload.code);
+    }
   }).catch((e) => {
     error(String(e));
     listening = undefined;
