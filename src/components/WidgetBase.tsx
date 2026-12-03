@@ -18,6 +18,7 @@ export function WidgetBase(props: {
   extraPanel?: boolean;
   extraChildren?: JSX.Element;
   id?: string;
+  startFromBottom?: boolean;
 }) {
   const [pos, setPos] = createSignal<Pos>(untrack(() => props.defaultPos));
   const [transparency, setTransparency] = createSignal(
@@ -244,13 +245,25 @@ export function WidgetBase(props: {
       </div>
 
       <Show when={props.extraPanel}>
-        <div
-          class="relative h-auto backdrop-blur-md rounded-2xl ring-1 ring-base-content/5"
-          style={{
-            "background-color": `color-mix(in oklch, var(--color-base-200) ${transparency()}%, transparent)`,
-          }}
-        >
-          {props.extraChildren}
+        <div class={["h-0", { "self-end": props.startFromBottom }]}>
+          <div
+            class={[
+              "relative h-auto backdrop-blur-md rounded-2xl ring-1 ring-base-content/5",
+              { "-translate-y-full": props.startFromBottom },
+            ]}
+            style={{
+              "background-color": `color-mix(in oklch, var(--color-base-200) ${transparency()}%, transparent)`,
+            }}
+          >
+            <div
+              class={[
+                "min-h-0 overflow-x-auto flex-1 max-h-180",
+                { "select-none": dragging() },
+              ]}
+            >
+              {props.extraChildren}
+            </div>
+          </div>
         </div>
       </Show>
     </div>

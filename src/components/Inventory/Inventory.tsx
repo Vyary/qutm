@@ -57,8 +57,8 @@ export function Inventory() {
       <WidgetBase
         id="inventory"
         name="inventory"
-        defaultPos={{ x: 1265, y: 350 }}
-        defaultWidth={600}
+        defaultPos={{ x: 1335, y: 355 }}
+        defaultWidth={530}
         defaultTransparency={90}
         transparencySlider
       >

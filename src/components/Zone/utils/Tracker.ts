@@ -31,12 +31,14 @@ export const initTracker = () => {
   loadTracker();
 
   listening ??= listen<AreaEntered>("area-entered", (e) => {
-    setTracker((s) => {
-      s.prevZone = s.zone;
-      s.zone = e.payload.code;
-      s.zoneLevel = e.payload.level;
-      s.history.unshift(e.payload.code);
-    });
+    if (!e.payload.code.toLowerCase().includes("hideout")) {
+      setTracker((s) => {
+        s.prevZone = s.zone;
+        s.zone = e.payload.code;
+        s.zoneLevel = e.payload.level;
+        s.history.unshift(e.payload.code);
+      });
+    }
   }).catch((e) => {
     error(String(e));
     listening = undefined;
