@@ -76,7 +76,7 @@ export function Session() {
         id="session"
         name="session"
         defaultPos={{ x: 235, y: 850 }}
-        defaultWidth={300}
+        defaultWidth={200}
         defaultTransparency={25}
         transparencySlider
         extraPanel
