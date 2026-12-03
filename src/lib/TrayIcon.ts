@@ -20,6 +20,7 @@ import { setShowZone } from "@/components/Zone/Zone";
 import { setShowLayout } from "@/components/Layout/Layout";
 import { setShowPrice } from "@/components/Price/Price";
 import { setShowInventory } from "@/components/Inventory/Inventory";
+import { updateCheck } from "@/components/Updater";
 
 export async function trayIcon() {
   try {
@@ -139,12 +140,20 @@ export async function trayIcon() {
             disablePassthrough();
           },
         },
+
         tourMenu,
         sep,
         exportImportSubmenu,
         sep,
         dataSubmenu,
         sep,
+        {
+          id: "update-check",
+          text: "Check for Updates",
+          action: () => {
+            void updateCheck();
+          },
+        },
         {
           id: "quit",
           text: "Quit",

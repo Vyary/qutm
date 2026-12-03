@@ -84,9 +84,7 @@ function App() {
         />
       </Show>
 
-      <Guard name="Update" show={autoUpdate()}>
-        <Updater />
-      </Guard>
+      <Updater />
 
       <Guard name="SetupFlow" show={showSetup()}>
         <SetupFlow />
