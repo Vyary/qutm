@@ -6,16 +6,19 @@ import { Zone } from "../Zone";
 import { save, open } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
 
+export interface Task {
+  text: string;
+  reward?: string;
+  show?: boolean;
+  hide?: boolean;
+  condition?: string;
+  done?: boolean;
+}
+
 export interface Guide {
   prev?: string;
   preq?: string[];
-  tasks: {
-    text: string;
-    reward?: string;
-    show?: boolean;
-    hide?: boolean;
-    condition?: string;
-  }[];
+  tasks: Task[];
 }
 
 type Zone = string;

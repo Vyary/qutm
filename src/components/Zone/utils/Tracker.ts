@@ -75,6 +75,14 @@ export const setFlag = (quote: string) => {
   });
 };
 
+export const removeFlag = (quote: string) => {
+  setTracker((s) => {
+    if (s.flags[tracker.zone]) {
+      delete s.flags[tracker.zone][quote];
+    }
+  });
+};
+
 export const changeZone = (zone: string) => {
   setTracker((s) => {
     s.prevZone = s.zone;

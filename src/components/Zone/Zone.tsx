@@ -1,7 +1,18 @@
 import { For, onSettled, Show } from "solid-js";
 import { WidgetBase } from "../WidgetBase";
-import { initTracker, stopTracker, tracker } from "./utils/Tracker";
-import { content, initQuoteTracker, stopQuoteTracker } from "./utils/Content";
+import {
+  initTracker,
+  removeFlag,
+  setFlag,
+  stopTracker,
+  tracker,
+} from "./utils/Tracker";
+import {
+  content,
+  initQuoteTracker,
+  isTaskDone,
+  stopQuoteTracker,
+} from "./utils/Content";
 import { loadTowns, towns } from "./utils/Towns";
 import { loadGuide, saveGuide } from "./utils/Guide";
 import { initCharacterTracker, stopCharacterTracker } from "./utils/Character";
@@ -18,6 +29,7 @@ import {
 } from "../Settings/Settings";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 import DOMPurify from "dompurify";
+import { passthrough } from "@/lib/Passthrough";
 
 export const [showZone, setShowZone, hydrateZone] = createPersistedSignal(
   "showZone",
@@ -101,25 +113,57 @@ export function Zone() {
           class={["px-5 py-3", { "space-y-1": textSlider() > 0 }]}
         >
           <For each={content().tasks} keyed={(task) => task.text}>
-            {(task) => (
-              <div
-                class={[
-                  "flex items-baseline justify-between",
-                  { "flex-row-reverse": RTL() },
-                ]}
-              >
+            {(task) => {
+              const done = () => isTaskDone(task());
+
+              return (
                 <div
-                  class={["leading-6 text-base-content", textSize()]}
-                  // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
-                  innerHTML={safeHtml(task().text)}
-                />
-                <div
-                  class={["select-none italic ml-5 text-sm", textSizeSmall()]}
-                  // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
-                  innerHTML={safeHtml(task().reward ?? "")}
-                />
-              </div>
-            )}
+                  class={[
+                    "flex items-center justify-between",
+                    { "flex-row-reverse": RTL() },
+                    { hidden: done() && passthrough() },
+                  ]}
+                >
+                  <div class="flex items-center gap-2">
+                    <Show
+                      when={!passthrough() && !task().show && !task().condition}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={done()}
+                        class="checkbox checkbox-xs"
+                        onChange={() => {
+                          if (!done()) {
+                            setFlag(task().text);
+                          }
+                          if (done()) {
+                            removeFlag(task().text);
+                          }
+                        }}
+                      />
+                    </Show>
+                    <div
+                      class={[
+                        "leading-6 text-base-content",
+                        textSize(),
+                        { "line-through": done() },
+                      ]}
+                      // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
+                      innerHTML={safeHtml(task().text)}
+                    />
+                  </div>
+                  <div
+                    class={[
+                      "select-none italic ml-5 text-sm",
+                      textSizeSmall(),
+                      { "line-through": done() },
+                    ]}
+                    // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
+                    innerHTML={safeHtml(task().reward ?? "")}
+                  />
+                </div>
+              );
+            }}
           </For>
         </div>
       </WidgetBase>
