@@ -60,11 +60,43 @@ fn parse_level_up(line: &str) -> Option<LevelUp> {
     })
 }
 
-fn parse_overlay(line: &str) -> Option<bool> {
-    if line.contains("[STARTUP] Loading Start") || line.contains("[WINDOW] Gained focus") {
-        Some(true)
-    } else if line.contains("[WINDOW] Lost focus") || line.contains("Closing game gracefully") {
-        Some(false)
+#[derive(Clone, Serialize)]
+struct OverlayFocus {
+    show: bool,
+    source: String,
+}
+
+fn parse_overlay(line: &str) -> Option<OverlayFocus> {
+    if line.contains("[STARTUP] Loading Start") {
+        Some(OverlayFocus {
+            show: true,
+            source: "start".to_string(),
+        })
+    } else if line.contains("[WINDOW] Gained focus") {
+        Some(OverlayFocus {
+            show: true,
+            source: "gained".to_string(),
+        })
+    } else if line.contains("Set Source") && !line.contains("unknown") {
+        Some(OverlayFocus {
+            show: true,
+            source: "menuClosed".to_string(),
+        })
+    } else if line.contains("[WINDOW] Lost focus") {
+        Some(OverlayFocus {
+            show: false,
+            source: "lost".to_string(),
+        })
+    } else if line.contains("Closing game gracefully") {
+        Some(OverlayFocus {
+            show: false,
+            source: "close".to_string(),
+        })
+    } else if line.contains("Set Source [(unknown)]") {
+        Some(OverlayFocus {
+            show: false,
+            source: "menu".to_string(),
+        })
     } else {
         None
     }

@@ -21,6 +21,7 @@ import { setShowLayout } from "@/components/Layout/Layout";
 import { setShowPrice } from "@/components/Price/Price";
 import { setShowInventory } from "@/components/Inventory/Inventory";
 import { updateCheck } from "@/components/Updater";
+import { resetSession } from "@/components/Sessions/SessionsState";
 
 export async function trayIcon() {
   try {
@@ -117,6 +118,7 @@ export async function trayIcon() {
             resetTracker();
             resetLayoutZone();
             resetCharacter();
+            resetSession();
           },
         },
         {

@@ -26,12 +26,20 @@ import { loadTowns } from "../Zone/utils/Towns";
 import { loadGuide } from "../Zone/utils/Guide";
 import { error } from "@tauri-apps/plugin-log";
 import { autoWidgetWidth } from "../Settings/Settings";
+import { showSession } from "../Sessions/Sessions";
+import {
+  initSession,
+  loadSession,
+  session,
+  setSession,
+} from "../Sessions/SessionsState";
 
 export const [activeTour, setActiveTour] = createSignal(false);
 let instance: Driver | undefined;
 let prevZone: string = "";
 let invWasEmpty = false;
 let noLevel = false;
+let sessionWasEmpty = false;
 
 export const startTour = async (category: string) => {
   try {
@@ -76,6 +84,9 @@ const cleanUp = () => {
     clearInventory();
     invWasEmpty = false;
   }
+  if (showSession() && sessionWasEmpty) {
+    setSession(() => []);
+  }
 
   setActiveTour(false);
   enablePassthrough();
@@ -95,7 +106,11 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
   }
 
   if (
-    (showZone() || showLayout() || showPrice() || showInventory()) &&
+    (showZone() ||
+      showLayout() ||
+      showPrice() ||
+      showInventory() ||
+      showSession()) &&
     category === "complete"
   ) {
     steps.push(
@@ -119,7 +134,11 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
   }
 
   if (
-    (showZone() || showLayout() || showPrice() || showInventory()) &&
+    (showZone() ||
+      showLayout() ||
+      showPrice() ||
+      showInventory() ||
+      showSession()) &&
     category === "complete" &&
     !autoWidgetWidth()
   ) {
@@ -134,8 +153,6 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
   }
 
   if ((showZone() && category === "complete") || category === "zone") {
-    // The widget can mount before its persisted stores finish loading, and the
-    // loads would overwrite the example zone below. Wait for them first.
     await Promise.all([
       loadTowns(),
       loadGuide(),
@@ -240,6 +257,32 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
         title: "Inventory widget",
         description:
           "Find out what your inventory is worth by scanning items that will be added and priced in your inventory widget.",
+        side: "right",
+      },
+    });
+  }
+
+  if ((showSession() && category === "complete") || category === "session") {
+    await loadSession().then(() => initSession());
+
+    if (session().length <= 0) {
+      setSession(() => [
+        {
+          startZone: "G1_1",
+          start: Date.now(),
+          endZone: "G1_town",
+          end: Date.now() + 63 * 1000,
+        },
+      ]);
+      sessionWasEmpty = true;
+    }
+
+    steps.push({
+      element: "#session",
+      popover: {
+        title: "Session widget",
+        description:
+          "Shows total active playtime for your current session, excluding time spent alt-tabbed or on the character select screen.",
         side: "right",
       },
     });

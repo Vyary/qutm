@@ -10,7 +10,7 @@ import { createShortcut } from "./lib/Shortcut";
 import { trayIcon } from "./lib/TrayIcon";
 import { initFileWatch } from "./lib/File";
 import { Guard } from "./components/Guard";
-import { autoUpdate, Updater } from "./components/Updater";
+import { Updater } from "./components/Updater";
 import {
   initShowOverlay,
   showOverlay,
@@ -27,6 +27,7 @@ import { Settings, showSettings } from "./components/Settings/Settings";
 import { info } from "@tauri-apps/plugin-log";
 import { activeTour } from "./components/Help/Tour";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
+import { Session, showSession } from "./components/Sessions/Sessions";
 
 function App() {
   createShortcut("overlay", "Control+Shift+F", true, togglePassthrough);
@@ -101,6 +102,10 @@ function App() {
 
         <Guard name="Layout" show={showLayout()}>
           <Layout />
+        </Guard>
+
+        <Guard name="Session" show={showSession()}>
+          <Session />
         </Guard>
       </div>
 

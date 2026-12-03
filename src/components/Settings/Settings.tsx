@@ -19,6 +19,8 @@ import { startTour } from "../Help/Tour";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 import { resetTracker } from "../Zone/utils/Tracker";
 import { resetLayoutZone } from "../Layout/LayoutState";
+import { resetSession } from "../Sessions/SessionsState";
+import { setShowSession, showSession } from "../Sessions/Sessions";
 
 const TEXT_SIZES = [
   "text-xs",
@@ -171,6 +173,7 @@ export function Settings() {
                       resetTracker();
                       resetLayoutZone();
                       resetCharacter();
+                      resetSession();
                     }}
                   >
                     Clear Progression
@@ -219,6 +222,12 @@ export function Settings() {
                   description="Scan and add item to the inventory system"
                 />
               </Show>
+              <WidgetToggle
+                label="Session"
+                description="Tracks active playtime, excluding menus and alt-tabbing"
+                show={showSession}
+                setShow={setShowSession}
+              />
             </Card>
           </div>
         </div>
@@ -459,6 +468,19 @@ function HelpAndTutorialsCard() {
               }}
             >
               Inventory widget tour
+            </button>
+          </Show>
+
+          <Show when={showSession()}>
+            <button
+              type="button"
+              class="btn btn-soft btn-sm"
+              onClick={() => {
+                setShowSettings(false);
+                startTour("session");
+              }}
+            >
+              Session widget tour
             </button>
           </Show>
         </div>

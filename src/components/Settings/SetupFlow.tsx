@@ -10,6 +10,7 @@ import { setShowInventory, showInventory } from "../Inventory/Inventory";
 import { setShowPrice, showPrice } from "../Price/Price";
 import { WidgetToggle } from "./WidgetToggle";
 import { startTour } from "../Help/Tour";
+import { setShowSession, showSession } from "../Sessions/Sessions";
 
 const steps = [
   {
@@ -82,6 +83,7 @@ export function SetupFlow() {
     if (showLayout()) list.push("Layout map");
     if (showInventory()) list.push("Inventory");
     if (showPrice()) list.push("Price checker");
+    if (showSession()) list.push("Session tracker");
 
     return list;
   };
@@ -205,6 +207,14 @@ export function SetupFlow() {
                   show={showLayout}
                   setShow={setShowLayout}
                 />
+                <div class="border-t border-base-content/10" />
+                <WidgetToggle
+                  label="Session"
+                  description="Tracks active playtime, excluding menus and alt-tabbing"
+                  show={showSession}
+                  setShow={setShowSession}
+                  badge="Beta"
+                />
               </Card>
               <Card title="Item Pricing">
                 <WidgetToggle
@@ -219,6 +229,7 @@ export function SetupFlow() {
                   description="Scan and View inventory prices"
                   show={showInventory}
                   setShow={setShowInventory}
+                  badge="Beta"
                 />
               </Card>
             </div>
