@@ -25,6 +25,7 @@ import {
 import { loadTowns } from "../Zone/utils/Towns";
 import { loadGuide } from "../Zone/utils/Guide";
 import { error } from "@tauri-apps/plugin-log";
+import { autoWidgetWidth } from "../Settings/Settings";
 
 export const [activeTour, setActiveTour] = createSignal(false);
 let instance: Driver | undefined;
@@ -99,7 +100,7 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
   ) {
     steps.push(
       {
-        element: "#move",
+        element: "#widget-move",
         popover: {
           title: "Move the widget",
           description:
@@ -107,7 +108,7 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
         },
       },
       {
-        element: "#transparency",
+        element: "#widget-transparency",
         popover: {
           title: "Adjust transparency",
           description:
@@ -115,6 +116,21 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
         },
       },
     );
+  }
+
+  if (
+    (showZone() || showLayout() || showPrice() || showInventory()) &&
+    category === "complete" &&
+    !autoWidgetWidth()
+  ) {
+    steps.push({
+      element: "#widget-resize-width",
+      popover: {
+        title: "Resize the widget",
+        description:
+          "Drag the handle on the right edge to adjust the width of the widget.",
+      },
+    });
   }
 
   if ((showZone() && category === "complete") || category === "zone") {

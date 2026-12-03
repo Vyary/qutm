@@ -168,7 +168,7 @@ export function WidgetBase(props: {
       >
         <Show when={!passthrough()}>
           <div
-            id="move"
+            id="widget-move"
             class="relative cursor-move h-5 -mb-5 z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
             onPointerDown={onStart}
             onPointerMove={onMove}
@@ -205,6 +205,7 @@ export function WidgetBase(props: {
               class="absolute right-0 top-0 h-full cursor-ew-resize z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
             >
               <svg
+                id="widget-resize-width"
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
                 height="16"
@@ -263,7 +264,7 @@ function TransparencySlider(props: {
 }) {
   return (
     <div
-      id="transparency"
+      id="widget-transparency"
       class="flex gap-0.5 bg-base-300/30 rounded-b-2xl border-t border-base-content/5"
     >
       <div class="flex items-center gap-2 px-5 py-3 w-65 justify-end">
