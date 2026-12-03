@@ -1,6 +1,6 @@
 import { createMemo, createRoot } from "solid-js";
 import { setFlag, tracker } from "./Tracker";
-import { Guide, guide } from "./Guide";
+import { Guide, guide, Task } from "./Guide";
 import { listen } from "@tauri-apps/api/event";
 import { error } from "@tauri-apps/plugin-log";
 import { character } from "./Character";
@@ -22,12 +22,11 @@ export const content = createRoot(() =>
     const tasks = found.tasks.filter((task) => {
       const conditionMet = task.condition
         ? !!tracker.flags?.[tracker.zone]?.[task.condition]
-        : false;
+        : !!tracker.flags?.[tracker.zone]?.[task.text];
       const preqMet = task.condition
         ? task.condition.split(", ").every((z) => tracker.history.includes(z))
         : false;
 
-      if (task.hide) return !conditionMet && !preqMet;
       if (task.show) return conditionMet || preqMet;
       return true;
     });
@@ -35,6 +34,17 @@ export const content = createRoot(() =>
     return { ...found, tasks };
   }),
 );
+
+export const isTaskDone = (task: Task) => {
+  const conditionMet = task.condition
+    ? !!tracker.flags?.[tracker.zone]?.[task.condition]
+    : !!tracker.flags?.[tracker.zone]?.[task.text];
+  const preqMet = task.condition
+    ? task.condition.split(", ").every((z) => tracker.history.includes(z))
+    : false;
+
+  return (conditionMet || preqMet) && !task.show;
+};
 
 let listening: Promise<() => void> | undefined;
 
