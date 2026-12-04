@@ -8,7 +8,7 @@ interface AreaEntered {
   code: string;
 }
 
-interface Tracker {
+export interface Tracker {
   zone: string;
   zoneLevel: number;
   prevZone: string;

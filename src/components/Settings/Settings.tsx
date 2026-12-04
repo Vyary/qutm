@@ -20,7 +20,18 @@ import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 import { resetTracker } from "../Zone/utils/Tracker";
 import { resetLayoutZone } from "../Layout/LayoutState";
 import { resetSession } from "../Sessions/SessionsState";
-import { setShowSession, showSession } from "../Sessions/Sessions";
+import {
+  fmtDuration,
+  playtime,
+  setShowSession,
+  showSession,
+} from "../Sessions/Sessions";
+import {
+  activeProfile,
+  addProfile,
+  loadProfile,
+  profiles,
+} from "@/lib/Profiles";
 
 const TEXT_SIZES = [
   "text-xs",
@@ -132,6 +143,60 @@ export function Settings() {
                 onInput={(e) => setCharacterName(e.currentTarget.value.trim())}
               />
             </label>
+          </Card>
+          <Card title="Profiles">
+            <Show
+              when={Object.keys(profiles).length}
+              fallback={
+                <p class="text-xs text-base-content/50">
+                  No saved profiles yet.
+                </p>
+              }
+            >
+              <ul class="flex flex-col divide-y divide-base-content/10">
+                <For each={Object.keys(profiles)}>
+                  {(name) => {
+                    const p = () => profiles[name];
+                    return (
+                      <li class="flex items-center gap-3 py-2">
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-2">
+                            <span class="truncate text-sm font-medium">
+                              {name}
+                            </span>
+                            <Show when={activeProfile() === name}>
+                              <span class="badge badge-success badge-xs">
+                                Current
+                              </span>
+                            </Show>
+                          </div>
+                          <div class="truncate text-xs text-base-content/50">
+                            {p().character.class || "—"} · {p().character.level}
+                            {" · "}
+                            {p().tracker.zone || "No progress"}
+                            {" · "}
+                            {fmtDuration(0, playtime(p().session))}
+                          </div>
+                        </div>
+                        <button
+                          class="btn btn-soft btn-xs"
+                          onClick={() => loadProfile(name)}
+                        >
+                          Load
+                        </button>
+                      </li>
+                    );
+                  }}
+                </For>
+              </ul>
+            </Show>
+            <button
+              class="btn btn-primary btn-sm"
+              onClick={addProfile}
+              disabled={!character.name}
+            >
+              Save current profile
+            </button>
           </Card>
         </div>
 
