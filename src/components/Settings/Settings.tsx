@@ -590,92 +590,148 @@ function AppearanceCard() {
   );
 }
 
+const TOUR_ICONS = {
+  complete: "m8 5 11 7-11 7V5Z",
+  zone: "M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 5.447 2.724A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7",
+  layout: "M3 3h18v18H3V3Zm0 6h18M9 21V9",
+  price:
+    "M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82ZM7 7h.01",
+  inventory:
+    "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12",
+  session: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2",
+} as const;
+
+function TourIcon(props: { d: string; class?: string }) {
+  return (
+    <svg
+      class={props.class ?? "h-3.5 w-3.5"}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={props.d} />
+    </svg>
+  );
+}
+
+function TourButton(props: {
+  label: string;
+  icon: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      class="group flex items-center gap-1.5 rounded-field border border-base-content/10 bg-base-100/30 px-2.5 py-1.5 text-xs font-medium text-base-content/70 transition-colors hover:border-primary/30 hover:bg-primary/10 hover:text-base-content"
+      onClick={() => props.onClick()}
+    >
+      <span class="text-base-content/40 transition-colors group-hover:text-primary">
+        <TourIcon d={props.icon} />
+      </span>
+      {props.label}
+    </button>
+  );
+}
+
 function HelpAndTutorialsCard() {
+  const hasWidgetTours = () =>
+    showZone() || showLayout() || showPrice() || showInventory() || showSession();
+
   return (
     <Card title="Help & tutorials">
-      <div class="flex flex-col gap-3">
-        <p class="text-xs leading-relaxed text-base-content/50">
-          Tour over enabled widgets.
-        </p>
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-field border border-primary/15 bg-primary/5 px-3 py-2">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+            <TourIcon d={TOUR_ICONS.complete} class="h-4 w-4" />
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-medium">Take the full tour</p>
+            <p class="truncate text-xs text-base-content/50">
+              A guided walkthrough of every enabled widget.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm gap-1.5"
+          onClick={() => {
+            setShowSettings(false);
+            startTour("complete");
+          }}
+        >
+          <TourIcon d={TOUR_ICONS.complete} />
+          Start tour
+        </button>
+      </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="btn btn-soft btn-sm"
-            onClick={() => {
-              setShowSettings(false);
-              startTour("complete");
-            }}
-          >
-            Complete tour
-          </button>
-
+      <Show
+        when={hasWidgetTours()}
+        fallback={
+          <p class="text-xs text-base-content/50">
+            Enable a widget to unlock its tour.
+          </p>
+        }
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-base-content/40">
+            Widget tours
+          </span>
           <Show when={showZone()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Zone"
+              icon={TOUR_ICONS.zone}
               onClick={() => {
                 setShowSettings(false);
                 startTour("zone");
               }}
-            >
-              Zone widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showLayout()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Layout"
+              icon={TOUR_ICONS.layout}
               onClick={() => {
                 setShowSettings(false);
                 startTour("layout");
               }}
-            >
-              Layout widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showPrice()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Price"
+              icon={TOUR_ICONS.price}
               onClick={() => {
                 setShowSettings(false);
                 startTour("price");
               }}
-            >
-              Price widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showInventory()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Inventory"
+              icon={TOUR_ICONS.inventory}
               onClick={() => {
                 setShowSettings(false);
                 startTour("inventory");
               }}
-            >
-              Inventory widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showSession()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Session"
+              icon={TOUR_ICONS.session}
               onClick={() => {
                 setShowSettings(false);
                 startTour("session");
               }}
-            >
-              Session widget tour
-            </button>
+            />
           </Show>
         </div>
-      </div>
+      </Show>
     </Card>
   );
 }
