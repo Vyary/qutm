@@ -127,10 +127,6 @@ function App() {
         <Guard name="Layout" show={showLayout()}>
           <Layout />
         </Guard>
-
-        <Guard name="Session" show={showSession()}>
-          <Session />
-        </Guard>
       </div>
 
       <div
@@ -144,6 +140,10 @@ function App() {
 
         <Guard name="Price" show={showPrice()}>
           <Price />
+        </Guard>
+
+        <Guard name="Session" show={showSession()}>
+          <Session />
         </Guard>
 
         <Guard name="Settings" show={showSettings()}>
