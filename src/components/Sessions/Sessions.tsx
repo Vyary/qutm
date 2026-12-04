@@ -1,9 +1,10 @@
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import {
-  initSession,
+  initSessionTracker,
   loadSession,
   saveSession,
   session,
+  stopSessionTracker,
   type Session,
 } from "./SessionsState";
 import { WidgetBase } from "../WidgetBase";
@@ -43,11 +44,12 @@ export const playtime = (s: Session[]) => {
 
 export function Session() {
   const onLoad = async () => {
-    await loadSession().then(() => initSession());
+    await loadSession().then(() => initSessionTracker());
   };
 
   const cleanUp = async () => {
     await saveSession();
+    stopSessionTracker();
   };
 
   onSettled(() => {

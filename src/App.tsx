@@ -28,7 +28,12 @@ import { error, info } from "@tauri-apps/plugin-log";
 import { activeTour } from "./components/Help/Tour";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
 import { Session, showSession } from "./components/Sessions/Sessions";
-import { loadProfiles, saveProfiles } from "./lib/Profiles";
+import {
+  initZoneChecker,
+  loadProfiles,
+  saveProfiles,
+  stopZoneChecker,
+} from "./lib/Profiles";
 
 function App() {
   createShortcut("overlay", "Control+Shift+F", true, togglePassthrough);
@@ -49,6 +54,7 @@ function App() {
 
     HydratePersistedSignals();
     loadProfiles();
+    initZoneChecker();
 
     window.addEventListener("keydown", close);
   };
@@ -57,6 +63,7 @@ function App() {
     stopShowOverlay();
     window.removeEventListener("keydown", close);
     await saveProfiles();
+    stopZoneChecker();
   };
 
   onSettled(() => {

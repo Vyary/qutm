@@ -2,6 +2,7 @@ import { store } from "@/lib/Store";
 import { listen } from "@tauri-apps/api/event";
 import { error, info } from "@tauri-apps/plugin-log";
 import { createSignal, flush } from "solid-js";
+import { tracker } from "../Zone/utils/Tracker";
 
 export interface Session {
   startZone: string;
@@ -10,7 +11,7 @@ export interface Session {
   end: number;
 }
 
-interface OverlayFocus {
+export interface OverlayFocus {
   show: boolean;
   source: string;
 }
@@ -20,7 +21,7 @@ let listeningArea: Promise<() => void> | undefined;
 let listeningGame: Promise<() => void> | undefined;
 let currentSession: Session | undefined;
 
-export const initSession = () => {
+export const initSessionTracker = () => {
   listeningArea ??= listen<{ code: string }>("area-entered", (e) => {
     if (currentSession === undefined) {
       currentSession ??= {
@@ -61,7 +62,11 @@ export const initSession = () => {
       currentSession = undefined;
     }
 
-    if (e.payload.show === true && e.payload.source !== "start") {
+    if (
+      e.payload.show === true &&
+      e.payload.source !== "start" &&
+      tracker.zone !== ""
+    ) {
       currentSession ??= {
         startZone: e.payload.source === "close" ? "GameClosed" : "GameFocused",
         start: Date.now(),
@@ -74,6 +79,15 @@ export const initSession = () => {
     listeningArea = undefined;
     return () => {};
   });
+};
+
+export const stopSessionTracker = () => {
+  const p = listeningArea;
+  listeningArea = undefined;
+  p?.then((unlisten) => unlisten());
+  const po = listeningGame;
+  listeningArea = undefined;
+  po?.then((unlisten) => unlisten());
 };
 
 export const resetSession = () => {

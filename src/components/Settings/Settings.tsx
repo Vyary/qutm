@@ -28,7 +28,7 @@ import {
 } from "../Sessions/Sessions";
 import {
   activeProfile,
-  addProfile,
+  saveProfile,
   loadProfile,
   profiles,
   removeProfile,
@@ -558,7 +558,7 @@ function ProfilesCard() {
         </p>
         <button
           class="btn btn-primary btn-sm shrink-0"
-          onClick={addProfile}
+          onClick={saveProfile}
           disabled={!character.name}
         >
           Save current profile
