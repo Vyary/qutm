@@ -2,7 +2,6 @@ import { store } from "@/lib/Store";
 import { listen } from "@tauri-apps/api/event";
 import { error, info } from "@tauri-apps/plugin-log";
 import { createSignal, flush } from "solid-js";
-import { tracker } from "../Zone/utils/Tracker";
 
 export interface Session {
   startZone: string;
@@ -20,16 +19,23 @@ export const [session, setSession] = createSignal<Session[]>([]);
 let listeningArea: Promise<() => void> | undefined;
 let listeningGame: Promise<() => void> | undefined;
 let currentSession: Session | undefined;
+let inZone = false;
+let menuOpen = false;
 
 export const initSessionTracker = () => {
   listeningArea ??= listen<{ code: string }>("area-entered", (e) => {
+    const isHideout = e.payload.code.toLowerCase().includes("hideout");
+    inZone = !isHideout;
+
     if (currentSession === undefined) {
-      currentSession ??= {
-        startZone: e.payload.code,
-        start: Date.now(),
-        endZone: "",
-        end: 0,
-      };
+      if (!isHideout) {
+        currentSession = {
+          startZone: e.payload.code,
+          start: Date.now(),
+          endZone: "",
+          end: 0,
+        };
+      }
 
       return;
     }
@@ -38,16 +44,14 @@ export const initSessionTracker = () => {
     currentSession.end = Date.now();
     setSession([...session(), currentSession]);
 
-    currentSession = {
-      startZone: e.payload.code,
-      start: Date.now(),
-      endZone: "",
-      end: 0,
-    };
-
-    if (e.payload.code.toLowerCase().includes("hideout")) {
-      currentSession = undefined;
-    }
+    currentSession = isHideout
+      ? undefined
+      : {
+          startZone: e.payload.code,
+          start: Date.now(),
+          endZone: "",
+          end: 0,
+        };
   }).catch((e) => {
     error(String(e));
     listeningArea = undefined;
@@ -55,20 +59,38 @@ export const initSessionTracker = () => {
   });
 
   listeningGame ??= listen<OverlayFocus>("show-overlay", (e) => {
-    if (e.payload.show === false && currentSession !== undefined) {
-      currentSession.endZone = "GameUnfocused";
-      currentSession.end = Date.now();
-      setSession([...session(), currentSession]);
-      currentSession = undefined;
+    if (e.payload.show === false) {
+      if (currentSession !== undefined) {
+        currentSession.endZone =
+          e.payload.source === "close" ? "GameClosed" : "GameUnfocused";
+        currentSession.end = Date.now();
+        setSession([...session(), currentSession]);
+        currentSession = undefined;
+      }
+
+      if (e.payload.source === "start" || e.payload.source === "close") {
+        inZone = false;
+        menuOpen = false;
+      } else if (e.payload.source === "menu") {
+        menuOpen = true;
+      }
+
+      return;
     }
 
-    if (
-      e.payload.show === true &&
-      e.payload.source !== "start" &&
-      tracker.zone !== ""
-    ) {
+    if (e.payload.source === "start") {
+      inZone = false;
+      menuOpen = false;
+      return;
+    }
+
+    if (e.payload.source === "menuClosed") {
+      menuOpen = false;
+    }
+
+    if (inZone && !menuOpen) {
       currentSession ??= {
-        startZone: e.payload.source === "close" ? "GameClosed" : "GameFocused",
+        startZone: "GameFocused",
         start: Date.now(),
         endZone: "",
         end: 0,
@@ -76,7 +98,7 @@ export const initSessionTracker = () => {
     }
   }).catch((e) => {
     error(String(e));
-    listeningArea = undefined;
+    listeningGame = undefined;
     return () => {};
   });
 };
@@ -86,8 +108,10 @@ export const stopSessionTracker = () => {
   listeningArea = undefined;
   p?.then((unlisten) => unlisten());
   const po = listeningGame;
-  listeningArea = undefined;
+  listeningGame = undefined;
   po?.then((unlisten) => unlisten());
+  inZone = false;
+  menuOpen = false;
 };
 
 export const resetSession = () => {
