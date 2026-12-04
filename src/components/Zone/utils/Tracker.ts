@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { error, info } from "@tauri-apps/plugin-log";
 import { createStore } from "solid-js";
 
-interface AreaEntered {
+export interface AreaEntered {
   level: number;
   code: string;
 }

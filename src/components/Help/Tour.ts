@@ -28,7 +28,7 @@ import { error } from "@tauri-apps/plugin-log";
 import { autoWidgetWidth } from "../Settings/Settings";
 import { showSession } from "../Sessions/Sessions";
 import {
-  initSession,
+  initSessionTracker,
   loadSession,
   session,
   setSession,
@@ -263,7 +263,7 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
   }
 
   if ((showSession() && category === "complete") || category === "session") {
-    await loadSession().then(() => initSession());
+    await loadSession().then(() => initSessionTracker());
 
     if (session().length <= 0) {
       setSession(() => [
