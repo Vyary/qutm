@@ -24,10 +24,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { Inventory, showInventory } from "./components/Inventory/Inventory";
 import { SetupFlow, showSetup } from "./components/Settings/SetupFlow";
 import { Settings, showSettings } from "./components/Settings/Settings";
-import { info } from "@tauri-apps/plugin-log";
+import { error, info } from "@tauri-apps/plugin-log";
 import { activeTour } from "./components/Help/Tour";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
 import { Session, showSession } from "./components/Sessions/Sessions";
+import { loadProfiles, saveProfiles } from "./lib/Profiles";
 
 function App() {
   createShortcut("overlay", "Control+Shift+F", true, togglePassthrough);
@@ -39,10 +40,7 @@ function App() {
     enablePassthrough();
   };
 
-  onSettled(() => {
-    info(`app render: ${Date.now().toString()}`);
-    const s = performance.now();
-
+  const onLoad = () => {
     trayIcon();
     initFileWatch();
     initShowOverlay();
@@ -50,15 +48,41 @@ function App() {
     getCurrentWindow().maximize();
 
     HydratePersistedSignals();
+    loadProfiles();
+
+    window.addEventListener("keydown", close);
+  };
+
+  const cleanUp = async () => {
+    stopShowOverlay();
+    window.removeEventListener("keydown", close);
+    await saveProfiles();
+  };
+
+  onSettled(() => {
+    info(`app render: ${Date.now().toString()}`);
+    const s = performance.now();
+
+    onLoad();
+
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+
+    getCurrentWindow()
+      .onCloseRequested(async () => await cleanUp())
+      .then((fn) => {
+        if (disposed) fn();
+        else unlisten = fn;
+      })
+      .catch((e) => error(String(e)));
 
     info(
       `finished loading initial state in ${(performance.now() - s).toFixed(2)}ms`,
     );
-
-    window.addEventListener("keydown", close);
     return () => {
-      stopShowOverlay();
-      window.removeEventListener("keydown", close);
+      cleanUp();
+      disposed = true;
+      unlisten?.();
     };
   });
 
@@ -103,10 +127,6 @@ function App() {
         <Guard name="Layout" show={showLayout()}>
           <Layout />
         </Guard>
-
-        <Guard name="Session" show={showSession()}>
-          <Session />
-        </Guard>
       </div>
 
       <div
@@ -120,6 +140,10 @@ function App() {
 
         <Guard name="Price" show={showPrice()}>
           <Price />
+        </Guard>
+
+        <Guard name="Session" show={showSession()}>
+          <Session />
         </Guard>
 
         <Guard name="Settings" show={showSettings()}>

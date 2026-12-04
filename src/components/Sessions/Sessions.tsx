@@ -4,6 +4,7 @@ import {
   loadSession,
   saveSession,
   session,
+  type Session,
 } from "./SessionsState";
 import { WidgetBase } from "../WidgetBase";
 import { passthrough } from "@/lib/Passthrough";
@@ -24,7 +25,7 @@ const fmtTime = (ms: number) =>
       })
     : "—";
 
-const fmtDuration = (start: number, end: number) => {
+export const fmtDuration = (start: number, end: number) => {
   if (!end) return "—";
   const secs = Math.max(0, Math.round((end - start) / 1000));
   const h = Math.floor(secs / 3600);
@@ -34,6 +35,10 @@ const fmtDuration = (start: number, end: number) => {
   return h > 0
     ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
     : `${m}:${String(s).padStart(2, "0")}`;
+};
+
+export const playtime = (s: Session[]) => {
+  return s.reduce((sum, s) => sum + (s.end ? s.end - s.start : 0), 0);
 };
 
 export function Session() {
@@ -66,9 +71,7 @@ export function Session() {
     };
   });
 
-  const total = createMemo(() =>
-    session().reduce((sum, s) => sum + (s.end ? s.end - s.start : 0), 0),
-  );
+  const total = createMemo(() => playtime(session()));
 
   return (
     <Show when={session().length}>

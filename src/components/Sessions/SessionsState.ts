@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { error, info } from "@tauri-apps/plugin-log";
 import { createSignal, flush } from "solid-js";
 
-interface Session {
+export interface Session {
   startZone: string;
   start: number;
   endZone: string;

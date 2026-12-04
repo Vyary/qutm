@@ -1,5 +1,5 @@
 import { filePath, selectFile } from "@/lib/File";
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import { ShortcutRecorder } from "../ShortcutRecorder";
 import {
   character,
@@ -20,7 +20,19 @@ import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 import { resetTracker } from "../Zone/utils/Tracker";
 import { resetLayoutZone } from "../Layout/LayoutState";
 import { resetSession } from "../Sessions/SessionsState";
-import { setShowSession, showSession } from "../Sessions/Sessions";
+import {
+  fmtDuration,
+  playtime,
+  setShowSession,
+  showSession,
+} from "../Sessions/Sessions";
+import {
+  activeProfile,
+  addProfile,
+  loadProfile,
+  profiles,
+  removeProfile,
+} from "@/lib/Profiles";
 
 const TEXT_SIZES = [
   "text-xs",
@@ -29,6 +41,26 @@ const TEXT_SIZES = [
   "text-lg",
   "text-xl",
 ] as const;
+
+const TABS = [
+  {
+    id: "general",
+    label: "General",
+    description: "Shortcuts, character, appearance and application options.",
+  },
+  {
+    id: "widgets",
+    label: "Widgets",
+    description: "Enable and configure the overlay widgets.",
+  },
+  {
+    id: "profiles",
+    label: "Profiles",
+    description: "Save and switch between characters.",
+  },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
 
 export const [textSlider, setTextSlider, hydrateTextSlider] =
   createPersistedSignal("textSize", 1, 1);
@@ -56,7 +88,8 @@ export const textSizeSmall = () => TEXT_SIZES[Math.max(textSlider() - 1, 0)];
 export const [showSettings, setShowSettings] = createSignal(false);
 
 export function Settings() {
-  let detailsRef!: HTMLDetailsElement;
+  const [tab, setTab] = createSignal<TabId>("general");
+  const activeTab = () => TABS.find((item) => item.id === tab()) ?? TABS[0];
 
   const saveAndClose = () => {
     setShowSettings(false);
@@ -77,163 +110,66 @@ export function Settings() {
   return (
     <div
       class={[
-        "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none bg-base-200 px-5 pt-4 z-20 min-w-270",
+        "absolute top-1/2 left-1/2 z-20 flex h-[min(780px,calc(100dvh-2rem))] w-[min(960px,95vw)] -translate-x-1/2 -translate-y-1/2 select-none flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-200 shadow-2xl",
         { hidden: !showSettings() },
       ]}
     >
-      <h2 class="mb-4 border-b border-base-content/10 pb-3 text-sm font-semibold uppercase tracking-widest opacity-80">
-        <div class="flex items-center justify-between">
-          Settings
-          <span class="text-xs text-base-content/50">v0.8.13</span>
+      <header class="flex shrink-0 items-center justify-between border-b border-base-content/10 px-5 py-4">
+        <div class="flex items-baseline gap-3">
+          <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
+            Settings
+          </h2>
+          <span class="text-xs text-base-content/50">v0.9.0</span>
         </div>
-      </h2>
+        <span class="text-xs text-base-content/40">Esc to close</span>
+      </header>
 
-      <div class="flex flex-col gap-4">
-        <div class="grid grid-cols-3 items-start gap-4">
-          <Card title="Overlay Shortcut">
-            <ShortcutRecorder
-              name="overlay"
-              description="Show or hide overlay"
-            />
-          </Card>
-          <Card title="League">
-            <label class="flex flex-col gap-1.5">
-              <details ref={detailsRef} class="dropdown dropdown-center">
-                <summary class="btn btn-sm btn-neutral w-full">
-                  {league()}
-                </summary>
-                <ul class="menu dropdown-content bg-base-200 border border-base-content/5 rounded-box z-1 p-2 shadow-sm min-w-50">
-                  <For each={["Forbidden Rites", "Runes of Aldur"] as const}>
-                    {(choice) => (
-                      <li>
-                        <a
-                          onClick={() => {
-                            detailsRef.removeAttribute("open");
-                            setLeague(choice);
-                          }}
-                        >
-                          {choice}
-                        </a>
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </details>
-            </label>
-          </Card>
-          <Card title="Character Name">
-            <label class="flex flex-col gap-1.5">
-              <input
-                type="text"
-                placeholder="Enter character name"
-                class="input input-sm w-full"
-                disabled={!showZone()}
-                value={character.name}
-                onInput={(e) => setCharacterName(e.currentTarget.value.trim())}
-              />
-            </label>
-          </Card>
-        </div>
+      <div class="flex min-h-0 flex-1">
+        <nav class="flex w-44 shrink-0 flex-col gap-1 border-r border-base-content/10 p-3">
+          <For each={TABS}>
+            {(item) => (
+              <button
+                type="button"
+                aria-current={tab() === item.id ? "page" : undefined}
+                class={[
+                  "rounded-field px-3 py-2 text-left text-sm transition-colors",
+                  tab() === item.id
+                    ? "bg-primary/15 font-medium text-primary"
+                    : "text-base-content/60 hover:bg-base-content/5 hover:text-base-content",
+                ]}
+                onClick={() => setTab(item.id)}
+              >
+                {item.label}
+              </button>
+            )}
+          </For>
+        </nav>
 
-        <ClientFileField />
-
-        <div class="grid grid-cols-2 items-start gap-4">
-          <div class="flex flex-col gap-4">
-            <AppearanceCard />
-            <HelpAndTutorialsCard />
-            <Card title="Advanced">
-              <ToggleRow
-                label="Developer options"
-                description="Enable additional debugging options"
-                checked={dev()}
-                onChange={setDev}
-              />
-              <WidgetToggle
-                label="Auto-Update"
-                description="Install updates automatically"
-                show={autoUpdate}
-                setShow={setAutoUpdate}
-              />
-            </Card>
+        <div class="flex min-h-0 flex-1 flex-col p-5">
+          <div class="mb-4 shrink-0">
+            <h3 class="text-base font-semibold">{activeTab().label}</h3>
+            <p class="mt-0.5 text-xs text-base-content/50">
+              {activeTab().description}
+            </p>
           </div>
 
-          <div class="flex flex-col gap-4">
-            <Card title="Features">
-              <WidgetToggle
-                label="Zone"
-                description="Zone Widget showing text guide for act progression"
-                show={showZone}
-                setShow={setShowZone}
-              />
-              <Show when={showZone()}>
-                <div>
-                  <button
-                    class="btn btn-soft btn-sm"
-                    onClick={() => {
-                      resetTracker();
-                      resetLayoutZone();
-                      resetCharacter();
-                      resetSession();
-                    }}
-                  >
-                    Clear Progression
-                  </button>
-                </div>
-              </Show>
-              <div class="border-t border-base-content/10" />
-              <WidgetToggle
-                label="Layout"
-                description="Layout Widget showing points of interest"
-                show={showLayout}
-                setShow={setShowLayout}
-              />
-              <div class="border-t border-base-content/10" />
-              <WidgetToggle
-                label="Price"
-                description="Check item price"
-                show={showPrice}
-                setShow={setShowPrice}
-              />
-              <Show when={showPrice()}>
-                <ShortcutRecorder
-                  name="itemScan"
-                  description="Check item price"
-                />
-              </Show>
-            </Card>
-            <Card title="Beta features" badge="Beta">
-              <WidgetToggle
-                label="Inventory"
-                description="Scan and View inventory prices"
-                show={showInventory}
-                setShow={setShowInventory}
-              />
-              <Show when={showInventory()}>
-                <div class="flex gap-2">
-                  <button
-                    class="btn btn-primary btn-xs"
-                    onClick={clearInventory}
-                  >
-                    Clear Inventory
-                  </button>
-                </div>
-                <ShortcutRecorder
-                  name="scanAndAdd"
-                  description="Scan and add item to the inventory system"
-                />
-              </Show>
-              <WidgetToggle
-                label="Session"
-                description="Tracks active playtime, excluding menus and alt-tabbing"
-                show={showSession}
-                setShow={setShowSession}
-              />
-            </Card>
+          <div class="settings-scroll min-h-0 flex-1 overflow-y-auto pr-1">
+            <Switch>
+              <Match when={tab() === "general"}>
+                <GeneralSettings />
+              </Match>
+              <Match when={tab() === "widgets"}>
+                <WidgetsSettings />
+              </Match>
+              <Match when={tab() === "profiles"}>
+                <ProfilesCard />
+              </Match>
+            </Switch>
           </div>
         </div>
       </div>
 
-      <footer class="mt-4 flex items-center justify-between gap-3 border-t border-base-content/10 bg-base-200/90 px-5 py-3 backdrop-blur">
+      <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-base-content/10 bg-base-200 px-5 py-3">
         <div class="flex flex-wrap gap-2">
           <a
             href="https://discord.com/invite/TfpK2fnCmF"
@@ -268,26 +204,187 @@ export function Settings() {
             Patreon
           </a>
         </div>
-        <Show when={!filePath()}>
-          <span class="text-xs text-base-content/50">
-            Select your Client.txt to continue
-          </span>
-        </Show>
-        <button
-          class="btn btn-primary btn-sm px-6"
-          disabled={!filePath()}
-          onClick={saveAndClose}
-        >
-          Save
-        </button>
+        <div class="flex items-center gap-3">
+          <Show when={!filePath()}>
+            <span class="text-xs text-base-content/50">
+              Select your Client.txt to continue
+            </span>
+          </Show>
+          <button
+            class="btn btn-primary btn-sm min-w-24"
+            disabled={!filePath()}
+            onClick={saveAndClose}
+          >
+            Save
+          </button>
+        </div>
       </footer>
     </div>
   );
 }
 
-function Card(props: { title: string; badge?: string; children: JSX.Element }) {
+function GeneralSettings() {
+  let detailsRef!: HTMLDetailsElement;
+
   return (
-    <section class="flex flex-col gap-4 rounded-box border border-base-content/10 bg-base-100/40 p-4">
+    <div class="grid grid-cols-2 items-start gap-4">
+      <div class="flex flex-col gap-4">
+        <Card title="Overlay Shortcut">
+          <ShortcutRecorder name="overlay" description="Show or hide overlay" />
+        </Card>
+        <AppearanceCard />
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <Card title="League">
+          <label class="flex flex-col gap-1.5">
+            <details ref={detailsRef} class="dropdown dropdown-center">
+              <summary class="btn btn-sm btn-neutral w-full">
+                {league()}
+              </summary>
+              <ul class="menu dropdown-content bg-base-200 border border-base-content/5 rounded-box z-1 p-2 shadow-sm min-w-50">
+                <For each={["Forbidden Rites", "Runes of Aldur"] as const}>
+                  {(choice) => (
+                    <li>
+                      <a
+                        onClick={() => {
+                          detailsRef.removeAttribute("open");
+                          setLeague(choice);
+                        }}
+                      >
+                        {choice}
+                      </a>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </details>
+          </label>
+        </Card>
+        <Card title="Character Name">
+          <label class="flex flex-col gap-1.5">
+            <input
+              type="text"
+              placeholder="Enter character name"
+              class="input input-sm w-full"
+              disabled={!showZone()}
+              value={character.name}
+              onInput={(e) => setCharacterName(e.currentTarget.value.trim())}
+            />
+          </label>
+        </Card>
+
+        <Card title="Application">
+          <ToggleRow
+            label="Developer options"
+            description="Enable additional debugging options"
+            checked={dev()}
+            onChange={setDev}
+          />
+          <WidgetToggle
+            label="Auto-Update"
+            description="Install updates automatically"
+            show={autoUpdate}
+            setShow={setAutoUpdate}
+          />
+        </Card>
+      </div>
+      <div class="col-span-2">
+        <ClientFileField />
+      </div>
+    </div>
+  );
+}
+
+function WidgetsSettings() {
+  return (
+    <div class="flex flex-col gap-4">
+      <div class="grid grid-cols-2 items-start gap-4">
+        <Card title="Features">
+          <WidgetToggle
+            label="Zone"
+            description="Zone Widget showing text guide for act progression"
+            show={showZone}
+            setShow={setShowZone}
+          />
+          <Show when={showZone()}>
+            <div>
+              <button
+                class="btn btn-soft btn-sm"
+                onClick={() => {
+                  resetTracker();
+                  resetLayoutZone();
+                  resetCharacter();
+                  resetSession();
+                }}
+              >
+                Clear Progression
+              </button>
+            </div>
+          </Show>
+          <div class="border-t border-base-content/10" />
+          <WidgetToggle
+            label="Layout"
+            description="Layout Widget showing points of interest"
+            show={showLayout}
+            setShow={setShowLayout}
+          />
+          <div class="border-t border-base-content/10" />
+          <WidgetToggle
+            label="Price"
+            description="Check item price"
+            show={showPrice}
+            setShow={setShowPrice}
+          />
+          <Show when={showPrice()}>
+            <ShortcutRecorder name="itemScan" description="Check item price" />
+          </Show>
+        </Card>
+        <Card title="Beta features" badge="Beta">
+          <WidgetToggle
+            label="Inventory"
+            description="Scan and View inventory prices"
+            show={showInventory}
+            setShow={setShowInventory}
+          />
+          <Show when={showInventory()}>
+            <div class="flex gap-2">
+              <button class="btn btn-primary btn-xs" onClick={clearInventory}>
+                Clear Inventory
+              </button>
+            </div>
+            <ShortcutRecorder
+              name="scanAndAdd"
+              description="Scan and add item to the inventory system"
+            />
+          </Show>
+          <div class="border-t border-base-content/10" />
+          <WidgetToggle
+            label="Session"
+            description="Tracks active playtime, excluding menus and alt-tabbing"
+            show={showSession}
+            setShow={setShowSession}
+          />
+        </Card>
+      </div>
+      <HelpAndTutorialsCard />
+    </div>
+  );
+}
+
+function Card(props: {
+  title: string;
+  badge?: string;
+  class?: string;
+  children: JSX.Element;
+}) {
+  return (
+    <section
+      class={[
+        "flex flex-col gap-4 rounded-box border border-base-content/10 bg-base-100/40 p-4",
+        props.class,
+      ]}
+    >
       <header class="flex items-center justify-between">
         <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60">
           {props.title}
@@ -354,9 +451,126 @@ function ClientFileField() {
   );
 }
 
+function ProfilesCard() {
+  const names = () => Object.keys(profiles);
+  const [confirming, setConfirming] = createSignal<string>();
+
+  return (
+    <Card title="Saved profiles" class="h-full">
+      <Show
+        when={names().length}
+        fallback={
+          <div class="flex flex-1 flex-col items-center justify-center gap-1 rounded-field border border-dashed border-base-content/10 p-6 text-center">
+            <p class="text-sm font-medium text-base-content/70">
+              No saved profiles yet
+            </p>
+            <p class="text-xs text-base-content/50">
+              Save your current character to switch between them later.
+            </p>
+          </div>
+        }
+      >
+        <ul class="settings-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-1 overflow-y-auto pr-1">
+          <For each={names()}>
+            {(name) => {
+              const p = () => profiles[name];
+              return (
+                <li class="flex items-center gap-2 rounded-field px-2 py-1.5 transition-colors hover:bg-base-200/60">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="truncate text-sm font-medium">{name}</span>
+                      <Show when={activeProfile() === name}>
+                        <span class="badge badge-success badge-xs">
+                          Current
+                        </span>
+                      </Show>
+                    </div>
+                    <div class="truncate text-xs text-base-content/50">
+                      {p().character.class || "—"} · {p().character.level}
+                      {" · "}
+                      {p().tracker.zone || "No progress"}
+                      {" · "}
+                      {fmtDuration(0, playtime(p().session))}
+                    </div>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-1">
+                    <Show
+                      when={confirming() === name}
+                      fallback={
+                        <button
+                          class="btn btn-ghost btn-square btn-sm text-base-content/35 transition-colors hover:bg-error/10 hover:text-error"
+                          title={`Delete ${name}`}
+                          aria-label={`Delete ${name}`}
+                          onClick={() => setConfirming(name)}
+                        >
+                          <svg
+                            class="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M6 7h12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m1 0v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7"
+                            />
+                          </svg>
+                        </button>
+                      }
+                    >
+                      <button
+                        class="btn btn-error btn-sm"
+                        onClick={() => {
+                          removeProfile(name);
+                          setConfirming(undefined);
+                        }}
+                      >
+                        Delete
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-sm"
+                        onClick={() => setConfirming(undefined)}
+                      >
+                        Cancel
+                      </button>
+                    </Show>
+                    <Show when={confirming() !== name}>
+                      <button
+                        class="btn btn-soft btn-primary btn-sm"
+                        aria-label={`Load ${name}`}
+                        onClick={() => loadProfile(name)}
+                      >
+                        Load
+                      </button>
+                    </Show>
+                  </div>
+                </li>
+              );
+            }}
+          </For>
+        </ul>
+      </Show>
+      <div class="flex shrink-0 items-center justify-between gap-4">
+        <p class="text-xs text-base-content/50">
+          Saves character, progress and session.
+        </p>
+        <button
+          class="btn btn-primary btn-sm shrink-0"
+          onClick={addProfile}
+          disabled={!character.name}
+        >
+          Save current profile
+        </button>
+      </div>
+    </Card>
+  );
+}
+
 function AppearanceCard() {
   return (
-    <Card title="Appearance">
+    <Card title="Text & layout">
       <div class="flex flex-col gap-2">
         <div class="flex items-baseline justify-between">
           <div class="flex flex-col">
@@ -399,92 +613,152 @@ function AppearanceCard() {
   );
 }
 
+const TOUR_ICONS = {
+  complete: "m8 5 11 7-11 7V5Z",
+  zone: "M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 5.447 2.724A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7",
+  layout: "M3 3h18v18H3V3Zm0 6h18M9 21V9",
+  price:
+    "M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82ZM7 7h.01",
+  inventory:
+    "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12",
+  session: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2",
+} as const;
+
+function TourIcon(props: { d: string; class?: string }) {
+  return (
+    <svg
+      class={props.class ?? "h-3.5 w-3.5"}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={props.d} />
+    </svg>
+  );
+}
+
+function TourButton(props: {
+  label: string;
+  icon: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      class="group flex items-center gap-1.5 rounded-field border border-base-content/10 bg-base-100/30 px-2.5 py-1.5 text-xs font-medium text-base-content/70 transition-colors hover:border-primary/30 hover:bg-primary/10 hover:text-base-content"
+      onClick={() => props.onClick()}
+    >
+      <span class="text-base-content/40 transition-colors group-hover:text-primary">
+        <TourIcon d={props.icon} />
+      </span>
+      {props.label}
+    </button>
+  );
+}
+
 function HelpAndTutorialsCard() {
+  const hasWidgetTours = () =>
+    showZone() ||
+    showLayout() ||
+    showPrice() ||
+    showInventory() ||
+    showSession();
+
   return (
     <Card title="Help & tutorials">
-      <div class="flex flex-col gap-3">
-        <p class="text-xs leading-relaxed text-base-content/50">
-          Tour over enabled widgets.
-        </p>
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-field border border-primary/15 bg-primary/5 px-3 py-2">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+            <TourIcon d={TOUR_ICONS.complete} class="h-4 w-4" />
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-medium">Take the full tour</p>
+            <p class="truncate text-xs text-base-content/50">
+              A guided walkthrough of every enabled widget.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm gap-1.5"
+          onClick={() => {
+            setShowSettings(false);
+            startTour("complete");
+          }}
+        >
+          <TourIcon d={TOUR_ICONS.complete} />
+          Start tour
+        </button>
+      </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="btn btn-soft btn-sm"
-            onClick={() => {
-              setShowSettings(false);
-              startTour("complete");
-            }}
-          >
-            Complete tour
-          </button>
-
+      <Show
+        when={hasWidgetTours()}
+        fallback={
+          <p class="text-xs text-base-content/50">
+            Enable a widget to unlock its tour.
+          </p>
+        }
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-base-content/40">
+            Widget tours
+          </span>
           <Show when={showZone()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Zone"
+              icon={TOUR_ICONS.zone}
               onClick={() => {
                 setShowSettings(false);
                 startTour("zone");
               }}
-            >
-              Zone widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showLayout()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Layout"
+              icon={TOUR_ICONS.layout}
               onClick={() => {
                 setShowSettings(false);
                 startTour("layout");
               }}
-            >
-              Layout widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showPrice()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Price"
+              icon={TOUR_ICONS.price}
               onClick={() => {
                 setShowSettings(false);
                 startTour("price");
               }}
-            >
-              Price widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showInventory()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Inventory"
+              icon={TOUR_ICONS.inventory}
               onClick={() => {
                 setShowSettings(false);
                 startTour("inventory");
               }}
-            >
-              Inventory widget tour
-            </button>
+            />
           </Show>
-
           <Show when={showSession()}>
-            <button
-              type="button"
-              class="btn btn-soft btn-sm"
+            <TourButton
+              label="Session"
+              icon={TOUR_ICONS.session}
               onClick={() => {
                 setShowSettings(false);
                 startTour("session");
               }}
-            >
-              Session widget tour
-            </button>
+            />
           </Show>
         </div>
-      </div>
+      </Show>
     </Card>
   );
 }
