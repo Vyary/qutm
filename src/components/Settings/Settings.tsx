@@ -119,7 +119,7 @@ export function Settings() {
           <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
             Settings
           </h2>
-          <span class="text-xs text-base-content/50">v0.9.0</span>
+          <span class="text-xs text-base-content/50">v0.9.1</span>
         </div>
         <span class="text-xs text-base-content/40">Esc to close</span>
       </header>

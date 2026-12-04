@@ -13,6 +13,7 @@ import {
 } from "@/components/Zone/utils/Character";
 import {
   AreaEntered,
+  changeZone,
   removeLastZone,
   resetTracker,
   setTracker,
@@ -23,7 +24,10 @@ import { store } from "./Store";
 import { createSignal, createStore, flush, snapshot } from "solid-js";
 import { listen } from "@tauri-apps/api/event";
 import { error } from "@tauri-apps/plugin-log";
-import { resetLayoutZone } from "@/components/Layout/LayoutState";
+import {
+  resetLayoutZone,
+  setLayoutZone,
+} from "@/components/Layout/LayoutState";
 
 interface Profile {
   character: Character;
@@ -68,6 +72,8 @@ export const characterSwitch = () => {
   resetLayoutZone();
   resetCharacter();
   resetSession();
+  changeZone("G1_1");
+  setLayoutZone("G1_1");
 };
 
 export const initZoneChecker = () => {
