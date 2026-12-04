@@ -119,7 +119,7 @@ export function Settings() {
           <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
             Settings
           </h2>
-          <span class="text-xs text-base-content/50">v0.8.13</span>
+          <span class="text-xs text-base-content/50">v0.9.0</span>
         </div>
         <span class="text-xs text-base-content/40">Esc to close</span>
       </header>
@@ -453,6 +453,7 @@ function ClientFileField() {
 
 function ProfilesCard() {
   const names = () => Object.keys(profiles);
+  const [confirming, setConfirming] = createSignal<string>();
 
   return (
     <Card title="Saved profiles" class="h-full">
@@ -492,37 +493,59 @@ function ProfilesCard() {
                       {fmtDuration(0, playtime(p().session))}
                     </div>
                   </div>
-                  <button
-                    class="btn btn-ghost btn-square btn-xs text-base-content/40 hover:text-error"
-                    title={`Delete ${name}`}
-                    aria-label={`Delete ${name}`}
-                    onClick={() => {
-                      if (window.confirm(`Delete profile "${name}"?`)) {
-                        removeProfile(name);
+                  <div class="flex shrink-0 items-center gap-1">
+                    <Show
+                      when={confirming() === name}
+                      fallback={
+                        <button
+                          class="btn btn-ghost btn-square btn-sm text-base-content/35 transition-colors hover:bg-error/10 hover:text-error"
+                          title={`Delete ${name}`}
+                          aria-label={`Delete ${name}`}
+                          onClick={() => setConfirming(name)}
+                        >
+                          <svg
+                            class="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M6 7h12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m1 0v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7"
+                            />
+                          </svg>
+                        </button>
                       }
-                    }}
-                  >
-                    <svg
-                      class="h-3.5 w-3.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      aria-hidden="true"
                     >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M6 7h12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m1 0v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7"
-                      />
-                    </svg>
-                  </button>
-                  <button
-                    class="btn btn-soft btn-xs"
-                    onClick={() => loadProfile(name)}
-                  >
-                    Load
-                  </button>
+                      <button
+                        class="btn btn-error btn-sm"
+                        onClick={() => {
+                          removeProfile(name);
+                          setConfirming(undefined);
+                        }}
+                      >
+                        Delete
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-sm"
+                        onClick={() => setConfirming(undefined)}
+                      >
+                        Cancel
+                      </button>
+                    </Show>
+                    <Show when={confirming() !== name}>
+                      <button
+                        class="btn btn-soft btn-primary btn-sm"
+                        aria-label={`Load ${name}`}
+                        onClick={() => loadProfile(name)}
+                      >
+                        Load
+                      </button>
+                    </Show>
+                  </div>
                 </li>
               );
             }}
@@ -639,7 +662,11 @@ function TourButton(props: {
 
 function HelpAndTutorialsCard() {
   const hasWidgetTours = () =>
-    showZone() || showLayout() || showPrice() || showInventory() || showSession();
+    showZone() ||
+    showLayout() ||
+    showPrice() ||
+    showInventory() ||
+    showSession();
 
   return (
     <Card title="Help & tutorials">
