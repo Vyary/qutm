@@ -12,7 +12,6 @@ export interface Task {
   show?: boolean;
   hide?: boolean;
   condition?: string;
-  done?: boolean;
 }
 
 export interface Guide {

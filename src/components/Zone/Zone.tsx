@@ -113,20 +113,31 @@ export function Zone() {
           class={["px-5 py-3", { "space-y-1": textSlider() > 0 }]}
         >
           <For each={content().tasks} keyed={(task) => task.text}>
-            {(task) => {
+            {(task, i) => {
               const done = () => isTaskDone(task());
+              const isLast = () => content().tasks.length - 1 === i();
 
               return (
                 <div
                   class={[
-                    "flex items-center justify-between",
+                    "flex items-center justify-between gap-2",
                     { "flex-row-reverse": RTL() },
                     { hidden: done() && passthrough() },
                   ]}
                 >
-                  <div class="flex items-center gap-2">
+                  <div
+                    class={[
+                      "flex items-center gap-2",
+                      { "flex-row-reverse": RTL() },
+                    ]}
+                  >
                     <Show
-                      when={!passthrough() && !task().show && !task().condition}
+                      when={
+                        !passthrough() &&
+                        !task().show &&
+                        !task().condition &&
+                        !isLast()
+                      }
                     >
                       <input
                         type="checkbox"
@@ -154,9 +165,10 @@ export function Zone() {
                   </div>
                   <div
                     class={[
-                      "select-none italic ml-5 text-sm",
+                      "select-none italic ml-5 text-sm flex flex-col",
                       textSizeSmall(),
                       { "line-through": done() },
+                      RTL() ? "text-left" : "text-right",
                     ]}
                     // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
                     innerHTML={safeHtml(task().reward ?? "")}

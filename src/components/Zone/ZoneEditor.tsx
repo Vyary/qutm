@@ -48,12 +48,15 @@ export function ZoneEditor() {
                 list="towns"
                 placeholder="Select Zone..."
                 class="input input-sm input-bordered w-full max-w-xs"
-                onChange={(e) => changeZone(e.currentTarget.value)}
+                onChange={(e) => {
+                  const code = e.currentTarget.value.split(" - ")[1];
+                  changeZone(code);
+                }}
               />
 
               <datalist id="towns">
                 <For each={Object.entries(towns)}>
-                  {([tc, tn]) => <option value={tc}>{tn}</option>}
+                  {([tc, tn]) => <option value={`${tn} - ${tc}`} />}
                 </For>
               </datalist>
             </div>
