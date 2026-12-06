@@ -14,7 +14,7 @@ import { error } from "@tauri-apps/plugin-log";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
 
 export const [showSession, setShowSession, hydrateSession] =
-  createPersistedSignal("showZone", false, true);
+  createPersistedSignal("showSession", false, true);
 
 const fmtTime = (ms: number) =>
   ms
