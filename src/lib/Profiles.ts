@@ -53,9 +53,10 @@ export const saveProfile = () => {
 };
 
 export const loadProfile = (charName: string) => {
-  setCharacter(() => profiles[charName].character);
-  setTracker(() => profiles[charName].tracker);
-  setSession(() => profiles[charName].session);
+  const p = snapshot(profiles[charName]);
+  setCharacter(() => p.character);
+  setTracker(() => p.tracker);
+  setSession(() => p.session);
   setActiveProfile(charName);
 };
 

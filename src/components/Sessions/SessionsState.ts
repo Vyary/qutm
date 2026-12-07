@@ -42,7 +42,8 @@ export const initSessionTracker = () => {
 
     currentSession.endZone = e.payload.code;
     currentSession.end = Date.now();
-    setSession([...session(), currentSession]);
+    const finished = currentSession;
+    setSession((prev) => [...prev, finished]);
 
     currentSession = isHideout
       ? undefined
@@ -64,7 +65,8 @@ export const initSessionTracker = () => {
         currentSession.endZone =
           e.payload.source === "close" ? "GameClosed" : "GameUnfocused";
         currentSession.end = Date.now();
-        setSession([...session(), currentSession]);
+        const finished = currentSession;
+        setSession((prev) => [...prev, finished]);
         currentSession = undefined;
       }
 

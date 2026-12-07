@@ -28,7 +28,7 @@ export const initCharacterTracker = () => {
       }
       if (
         s.class === "" ||
-        (s.name === character.name && e.payload.class !== character.class)
+        (s.name === s.name && e.payload.class !== s.class)
       ) {
         s.class = e.payload.class;
       }
