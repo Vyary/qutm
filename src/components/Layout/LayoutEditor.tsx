@@ -407,7 +407,7 @@ export function LayoutEditor(props: {
                         class="pointer-events-auto h-5 w-5 cursor-grab touch-none drop-shadow-md"
                       />
                       <Show when={icon().label}>
-                        <span class="absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap text-[9px] font-medium text-white/80 select-none [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]">
+                        <span class="absolute left-1/2 top-full -mt-0.5 -translate-x-1/2 whitespace-nowrap text-[9px] font-medium text-white/80 select-none [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]">
                           {icon().label}
                         </span>
                       </Show>
