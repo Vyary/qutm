@@ -119,7 +119,7 @@ export function Settings() {
           <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
             Settings
           </h2>
-          <span class="text-xs text-base-content/50">v0.9.2</span>
+          <span class="text-xs text-base-content/50">v0.9.3</span>
         </div>
         <span class="text-xs text-base-content/40">Esc to close</span>
       </header>
@@ -300,7 +300,7 @@ function WidgetsSettings() {
   return (
     <div class="flex flex-col gap-4">
       <div class="grid grid-cols-2 items-start gap-4">
-        <Card title="Features">
+        <Card title="Leveling">
           <WidgetToggle
             label="Zone"
             description="Zone Widget showing text guide for act progression"
@@ -331,6 +331,14 @@ function WidgetsSettings() {
           />
           <div class="border-t border-base-content/10" />
           <WidgetToggle
+            label="Session"
+            description="Tracks active playtime, excluding menus and alt-tabbing"
+            show={showSession}
+            setShow={setShowSession}
+          />
+        </Card>
+        <Card title="Item Price">
+          <WidgetToggle
             label="Price"
             description="Check item price"
             show={showPrice}
@@ -339,8 +347,7 @@ function WidgetsSettings() {
           <Show when={showPrice()}>
             <ShortcutRecorder name="itemScan" description="Check item price" />
           </Show>
-        </Card>
-        <Card title="Beta features" badge="Beta">
+          <div class="border-t border-base-content/10" />
           <WidgetToggle
             label="Inventory"
             description="Scan and View inventory prices"
@@ -358,13 +365,6 @@ function WidgetsSettings() {
               description="Scan and add item to the inventory system"
             />
           </Show>
-          <div class="border-t border-base-content/10" />
-          <WidgetToggle
-            label="Session"
-            description="Tracks active playtime, excluding menus and alt-tabbing"
-            show={showSession}
-            setShow={setShowSession}
-          />
         </Card>
       </div>
       <HelpAndTutorialsCard />
