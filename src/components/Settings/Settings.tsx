@@ -239,10 +239,10 @@ function GeneralSettings() {
         <Card title="League">
           <label class="flex flex-col gap-1.5">
             <details ref={detailsRef} class="dropdown dropdown-center">
-              <summary class="btn btn-sm btn-neutral w-full">
+              <summary class="btn btn-sm btn-primary btn-soft w-full">
                 {league()}
               </summary>
-              <ul class="menu dropdown-content bg-base-200 border border-base-content/5 rounded-box z-1 p-2 shadow-sm min-w-50">
+              <ul class="menu dropdown-content bg-base-200 border border-base-content/5 rounded-box z-1 p-2 shadow-sm min-w-70">
                 <For each={["Forbidden Rites", "Runes of Aldur"] as const}>
                   {(choice) => (
                     <li>
@@ -335,6 +335,7 @@ function WidgetsSettings() {
             description="Tracks active playtime, excluding menus and alt-tabbing"
             show={showSession}
             setShow={setShowSession}
+            badge="Beta"
           />
         </Card>
         <Card title="Item Price">
@@ -353,6 +354,7 @@ function WidgetsSettings() {
             description="Scan and View inventory prices"
             show={showInventory}
             setShow={setShowInventory}
+            badge="Beta"
           />
           <Show when={showInventory()}>
             <div class="flex gap-2">
