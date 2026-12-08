@@ -41,22 +41,25 @@ export const [activeProfile, setActiveProfile] = createSignal<string>();
 let listeningArea: Promise<() => void> | undefined;
 let listeningGame: Promise<() => void> | undefined;
 
+const clone = <T>(value: T): T => structuredClone(snapshot(value));
+
 export const saveProfile = () => {
   setProfiles((s) => {
     s[character.name] = {
-      character: snapshot(character),
-      tracker: snapshot(tracker),
-      session: snapshot(session()),
+      character: clone(character),
+      tracker: clone(tracker),
+      session: clone(session()),
       savedAt: Date.now(),
     };
   });
 };
 
 export const loadProfile = (charName: string) => {
-  const p = snapshot(profiles[charName]);
-  setCharacter(() => p.character);
-  setTracker(() => p.tracker);
-  setSession(() => p.session);
+  const p = profiles[charName];
+  if (!p) return;
+  setCharacter(() => clone(p.character));
+  setTracker(() => clone(p.tracker));
+  setSession(() => clone(p.session));
   setActiveProfile(charName);
 };
 
