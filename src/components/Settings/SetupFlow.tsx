@@ -1,7 +1,7 @@
 import { filePath, selectFile } from "@/lib/File";
 import { enablePassthrough } from "@/lib/Passthrough";
 import { store } from "@/lib/Store";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import { ShortcutRecorder } from "../ShortcutRecorder";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { setShowZone, showZone } from "../Zone/Zone";
@@ -11,6 +11,8 @@ import { setShowPrice, showPrice } from "../Price/Price";
 import { WidgetToggle } from "./WidgetToggle";
 import { startTour } from "../Help/Tour";
 import { setShowSession, showSession } from "../Sessions/Sessions";
+import { checkKwinRule, offerKwin } from "@/lib/KWin";
+import { KWinRuleCard } from "./KWinRuleCard";
 
 const steps = [
   {
@@ -120,6 +122,10 @@ export function SetupFlow() {
     setError("");
     setStep((current) => Math.max(0, current - 1));
   };
+
+  onSettled(() => {
+    void checkKwinRule();
+  });
 
   return (
     <div class="absolute z-30 w-176 max-w-[calc(100vw-2rem)] select-none rounded-2xl bg-base-200 ring-1 ring-base-content/5 backdrop-blur-md">
@@ -271,6 +277,10 @@ export function SetupFlow() {
                   </p>
                 </Show>
               </Card>
+
+              <Show when={offerKwin()}>
+                <KWinRuleCard />
+              </Show>
 
               <Card title="What happens next">
                 <p class="text-sm leading-relaxed text-base-content/70">

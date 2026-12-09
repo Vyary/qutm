@@ -1,9 +1,6 @@
-use enigo::{
-    Button, Coordinate, Direction,
-    Direction::{Press, Release},
-    Enigo, Key, Keyboard, Mouse, Settings,
-};
+use enigo::{Direction, Enigo, Key, Keyboard, Settings};
 use serde::Serialize;
+use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -301,32 +298,48 @@ async fn alt_tab() -> Result<(), String> {
 }
 
 // ---------------------------------------------------------------------------
-// get_global_mouse_position, mouse_move, mouse_click: general mouse functions
+// apply kwin rule for Arch so they overlay is on top
 // ---------------------------------------------------------------------------
 
+const SCRIPT: &str = include_str!("../kwin-rule.sh");
+
+fn is_kde_wayland() -> bool {
+    let var = |k: &str| std::env::var(k).unwrap_or_default();
+    var("XDG_CURRENT_DESKTOP").split(':').any(|d| d == "KDE")
+        && var("XDG_SESSION_TYPE") == "wayland"
+}
+
+fn rule_installed() -> bool {
+    Command::new("kreadconfig6")
+        .args([
+            "--file",
+            "kwinrulesrc",
+            "--group",
+            "qutm-keep-above",
+            "--key",
+            "above",
+        ])
+        .output()
+        .map(|o| o.stdout.starts_with(b"true"))
+        .unwrap_or(false)
+}
+
 #[tauri::command]
-fn get_global_mouse_position() -> Option<(i32, i32)> {
-    if let Ok(enigo) = Enigo::new(&Settings::default()) {
-        if let Ok(pos) = enigo.location() {
-            return Some(pos);
-        }
+fn should_offer_kwin_rule() -> bool {
+    is_kde_wayland() && !rule_installed()
+}
+
+#[tauri::command]
+fn install_kwin_rule() -> Result<(), String> {
+    let out = Command::new("bash")
+        .args(["-euc", SCRIPT])
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).into_owned())
     }
-    None
-}
-
-#[tauri::command]
-async fn mouse_move(x: i32, y: i32) -> Result<(), String> {
-    let mut enigo = Enigo::new(&Settings::default()).unwrap();
-    enigo.move_mouse(x, y, Coordinate::Abs).unwrap();
-    Ok(())
-}
-
-#[tauri::command]
-async fn mouse_click() -> Result<(), String> {
-    let mut enigo = Enigo::new(&Settings::default()).unwrap();
-    enigo.button(Button::Left, Press).unwrap();
-    enigo.button(Button::Left, Release).unwrap();
-    Ok(())
 }
 
 // ---------------------------------------------------------------------------
@@ -359,9 +372,8 @@ pub fn run() {
             tail_file,
             os_copy,
             alt_tab,
-            get_global_mouse_position,
-            mouse_move,
-            mouse_click
+            should_offer_kwin_rule,
+            install_kwin_rule
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

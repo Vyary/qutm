@@ -37,6 +37,7 @@ import {
 
 function App() {
   createShortcut("overlay", "Control+Shift+F", true, togglePassthrough);
+  let startComplete = false;
 
   const close = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
@@ -45,12 +46,15 @@ function App() {
     enablePassthrough();
   };
 
-  const onLoad = () => {
+  const onLoad = async () => {
+    getCurrentWindow()
+      .maximize()
+      .then(() => enablePassthrough())
+      .finally(() => (startComplete = true));
+
     trayIcon();
     initFileWatch();
     initShowOverlay();
-    enablePassthrough();
-    getCurrentWindow().maximize();
 
     HydratePersistedSignals();
     loadProfiles();
@@ -102,6 +106,7 @@ function App() {
           "bg-[repeating-linear-gradient(-45deg,rgba(0,0,0,0.25)_0px,rgba(0,0,0,0.25)_2px,transparent_3px,transparent_8px)]":
             !passthrough(),
         },
+        { hidden: !startComplete },
       ]}
     >
       <Show when={closeOverlay() && !passthrough()}>
