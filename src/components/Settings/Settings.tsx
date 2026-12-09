@@ -33,6 +33,8 @@ import {
   profiles,
   removeProfile,
 } from "@/lib/Profiles";
+import { checkKwinRule, offerKwin } from "@/lib/KWin";
+import { KWinRuleCard } from "./KWinRuleCard";
 
 const TEXT_SIZES = [
   "text-xs",
@@ -96,12 +98,14 @@ export function Settings() {
     enablePassthrough();
   };
 
+  const escape = (e: KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    saveAndClose();
+  };
+
   onSettled(() => {
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      saveAndClose();
-    };
+    void checkKwinRule();
 
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
@@ -289,7 +293,10 @@ function GeneralSettings() {
           />
         </Card>
       </div>
-      <div class="col-span-2">
+      <div class="col-span-2 flex flex-col gap-4">
+        <Show when={offerKwin()}>
+          <KWinRuleCard />
+        </Show>
         <ClientFileField />
       </div>
     </div>
