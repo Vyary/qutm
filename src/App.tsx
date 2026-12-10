@@ -1,4 +1,4 @@
-import { onSettled, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 import "./App.css";
 import {
   enablePassthrough,
@@ -36,8 +36,8 @@ import {
 } from "./lib/Profiles";
 
 function App() {
+  const [startComplete, setStartComplete] = createSignal(false);
   createShortcut("overlay", "Control+Shift+F", true, togglePassthrough);
-  let startComplete = false;
 
   const close = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
@@ -50,7 +50,9 @@ function App() {
     getCurrentWindow()
       .maximize()
       .then(() => enablePassthrough())
-      .finally(() => (startComplete = true));
+      .finally(() => {
+        setStartComplete(true);
+      });
 
     trayIcon();
     initFileWatch();
@@ -106,7 +108,7 @@ function App() {
           "bg-[repeating-linear-gradient(-45deg,rgba(0,0,0,0.25)_0px,rgba(0,0,0,0.25)_2px,transparent_3px,transparent_8px)]":
             !passthrough(),
         },
-        { hidden: !startComplete },
+        { hidden: !startComplete() },
       ]}
     >
       <Show when={closeOverlay() && !passthrough()}>
