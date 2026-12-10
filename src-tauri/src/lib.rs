@@ -317,12 +317,10 @@ fn rule_installed() -> bool {
             "--group",
             "qutm-keep-above",
             "--key",
-            "above",
-            "--key",
             "layer",
         ])
         .output()
-        .map(|o| o.stdout.starts_with(b"true"))
+        .map(|o| o.stdout.starts_with(b"overlay"))
         .unwrap_or(false)
 }
 
