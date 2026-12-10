@@ -9,6 +9,8 @@ set_key wmclassmatch 1
 set_key wmclasscomplete true
 set_key above true
 set_key aboverule 2
+set_key layer overlay
+set_key layerrule 2
 
 rules=$(kreadconfig6 --file "$f" --group General --key rules)
 [[ ",$rules," == *",$id,"* ]] || rules="${rules:+$rules,}$id"
