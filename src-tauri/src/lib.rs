@@ -318,6 +318,8 @@ fn rule_installed() -> bool {
             "qutm-keep-above",
             "--key",
             "above",
+            "--key",
+            "layer",
         ])
         .output()
         .map(|o| o.stdout.starts_with(b"true"))
