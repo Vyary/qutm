@@ -18,11 +18,11 @@ const steps = [
   {
     title: "Client.txt location",
     description:
-      "This is the log file used for showing/hiding the overlay and changing the zones",
+      "This is the log file used for showing/hiding the overlay and changing the zones.",
   },
   {
     title: "Overlay Toggle",
-    description: "Shortcut for showing and hiding the overlay",
+    description: "Shortcut for showing and hiding the overlay.",
   },
   { title: "Widgets", description: "Enable/Disable overlay widgets" },
   {
