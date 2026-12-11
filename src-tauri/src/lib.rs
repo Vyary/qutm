@@ -147,24 +147,36 @@ const MODIFIER: Key = Key::Meta;
 #[cfg(not(target_os = "macos"))]
 const MODIFIER: Key = Key::Control;
 
+#[cfg(target_os = "macos")]
+const C_KEY: Key = Key::Other(8); // kVK_ANSI_C
+#[cfg(target_os = "windows")]
+const C_KEY: Key = Key::Other(0x43); // VK_C
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const C_KEY: Key = Key::Unicode('c');
+
 const PRE_DELAY: Duration = Duration::from_millis(50);
 const MID_DELAY: Duration = Duration::from_millis(50);
 const COPY_TIMEOUT: Duration = Duration::from_millis(500);
+
+static COPY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn ms(d: Duration) -> f64 {
     d.as_secs_f64() * 1000.0
 }
 
 fn send_copy(enigo: &mut Enigo) -> Result<(), String> {
+    let _ = enigo.key(Key::Shift, Direction::Release);
+    let _ = enigo.key(Key::Alt, Direction::Release);
+
     enigo
         .key(MODIFIER, Direction::Press)
         .map_err(|e| e.to_string())?;
     thread::sleep(PRE_DELAY);
 
     let pressed_c = (|| {
-        enigo.key(Key::Unicode('c'), Direction::Press)?;
+        enigo.key(C_KEY, Direction::Press)?;
         thread::sleep(MID_DELAY);
-        enigo.key(Key::Unicode('c'), Direction::Release)
+        enigo.key(C_KEY, Direction::Release)
     })();
 
     let released = enigo.key(MODIFIER, Direction::Release);
@@ -191,6 +203,14 @@ fn wait_for_copy(app: &AppHandle, sentinel: &str, timeout: Duration) -> Option<(
 
 #[tauri::command(async)]
 fn os_copy(app: AppHandle) -> Result<String, String> {
+    let _guard = match COPY_LOCK.try_lock() {
+        Ok(guard) => guard,
+        Err(std::sync::TryLockError::Poisoned(p)) => p.into_inner(),
+        Err(std::sync::TryLockError::WouldBlock) => {
+            return Err("Copy already in progress".into());
+        }
+    };
+
     let total_start = Instant::now();
     let mut enigo = Enigo::new(&Settings::default()).map_err(|e| e.to_string())?;
     let clipboard = app.clipboard();
@@ -207,10 +227,22 @@ fn os_copy(app: AppHandle) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
 
     info!("os_copy: sending copy");
-    send_copy(&mut enigo)?;
+    let result = send_copy(&mut enigo).and_then(|_| {
+        wait_for_copy(&app, &sentinel, COPY_TIMEOUT).ok_or_else(|| {
+            "Copy didn't register (nothing selected, or the app is too slow)".to_string()
+        })
+    });
 
-    match wait_for_copy(&app, &sentinel, COPY_TIMEOUT) {
-        Some((text, waited)) => {
+    let restored = match original {
+        Some(orig) => clipboard.write_text(orig),
+        None => clipboard.clear(),
+    };
+    if let Err(e) = restored {
+        warn!("os_copy: clipboard restore failed: {e}");
+    }
+
+    match result {
+        Ok((text, waited)) => {
             info!(
                 "os_copy: ok | clipboard changed after {:.1}ms | total {:.1}ms",
                 ms(waited),
@@ -218,15 +250,9 @@ fn os_copy(app: AppHandle) -> Result<String, String> {
             );
             Ok(text)
         }
-        None => {
-            if let Some(orig) = original {
-                let _ = clipboard.write_text(orig);
-            }
-            warn!(
-                "os_copy: timed out, total {:.1}ms",
-                ms(total_start.elapsed())
-            );
-            Err("Copy didn't register (nothing selected, or the app is too slow)".into())
+        Err(e) => {
+            warn!("os_copy: {e}, total {:.1}ms", ms(total_start.elapsed()));
+            Err(e)
         }
     }
 }
