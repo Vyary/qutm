@@ -1,7 +1,6 @@
 use enigo::{Direction, Enigo, Key, Keyboard, Settings};
 use serde::Serialize;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::AppHandle;
@@ -143,43 +142,28 @@ async fn tail_file(window: Window, file_path: String) -> Result<(), String> {
 // os_copy: auto-tuning copy
 // ---------------------------------------------------------------------------
 
-static SCALE_PCT: AtomicU64 = AtomicU64::new(100);
-
-const MIN_SCALE: u64 = 10;
-const MAX_SCALE: u64 = 800;
-const MAX_ATTEMPTS: u32 = 3;
-
 #[cfg(target_os = "macos")]
 const MODIFIER: Key = Key::Meta;
 #[cfg(not(target_os = "macos"))]
 const MODIFIER: Key = Key::Control;
 
-fn scaled(base_us: u64, scale: u64) -> Duration {
-    Duration::from_micros(base_us * scale / 100)
-}
+const PRE_DELAY: Duration = Duration::from_millis(50);
+const MID_DELAY: Duration = Duration::from_millis(50);
+const COPY_TIMEOUT: Duration = Duration::from_millis(500);
 
 fn ms(d: Duration) -> f64 {
     d.as_secs_f64() * 1000.0
 }
 
-fn send_copy(enigo: &mut Enigo, scale: u64) -> Result<(), String> {
-    let pre = scaled(50_000, scale);
-    let mid = scaled(50_000, scale);
-
-    info!(
-        "os_copy: sending copy (scale {scale}%, pre {:.1}ms, mid {:.1}ms)",
-        ms(pre),
-        ms(mid)
-    );
-
+fn send_copy(enigo: &mut Enigo) -> Result<(), String> {
     enigo
         .key(MODIFIER, Direction::Press)
         .map_err(|e| e.to_string())?;
-    thread::sleep(pre);
+    thread::sleep(PRE_DELAY);
 
     let pressed_c = (|| {
         enigo.key(Key::Unicode('c'), Direction::Press)?;
-        thread::sleep(mid);
+        thread::sleep(MID_DELAY);
         enigo.key(Key::Unicode('c'), Direction::Release)
     })();
 
@@ -218,54 +202,33 @@ fn os_copy(app: AppHandle) -> Result<String, String> {
         .unwrap_or(0);
     let sentinel = format!("__os_copy_sentinel_{nanos}__");
 
-    let mut scale = SCALE_PCT.load(Ordering::Relaxed);
-    info!("os_copy: start, learned scale {scale}%");
+    clipboard
+        .write_text(sentinel.clone())
+        .map_err(|e| e.to_string())?;
 
-    for attempt in 0..MAX_ATTEMPTS {
-        clipboard
-            .write_text(sentinel.clone())
-            .map_err(|e| e.to_string())?;
+    info!("os_copy: sending copy");
+    send_copy(&mut enigo)?;
 
-        send_copy(&mut enigo, scale)?;
-
-        let timeout = scaled(200_000, scale);
-        match wait_for_copy(&app, &sentinel, timeout) {
-            Some((text, waited)) => {
-                let learned = if attempt == 0 {
-                    (scale * 90 / 100).max(MIN_SCALE)
-                } else {
-                    scale
-                };
-                SCALE_PCT.store(learned, Ordering::Relaxed);
-
-                info!(
-                    "os_copy: ok on attempt {} | clipboard changed after {:.1}ms | total {:.1}ms | scale {scale}% -> {learned}%",
-                    attempt + 1,
-                    ms(waited),
-                    ms(total_start.elapsed())
-                );
-                return Ok(text);
+    match wait_for_copy(&app, &sentinel, COPY_TIMEOUT) {
+        Some((text, waited)) => {
+            info!(
+                "os_copy: ok | clipboard changed after {:.1}ms | total {:.1}ms",
+                ms(waited),
+                ms(total_start.elapsed())
+            );
+            Ok(text)
+        }
+        None => {
+            if let Some(orig) = original {
+                let _ = clipboard.write_text(orig);
             }
-            None => {
-                let next = (scale * 2).min(MAX_SCALE);
-                warn!(
-                    "os_copy: attempt {} timed out after {:.1}ms | scale {scale}% -> {next}%",
-                    attempt + 1,
-                    ms(timeout)
-                );
-                scale = next;
-            }
+            warn!(
+                "os_copy: timed out, total {:.1}ms",
+                ms(total_start.elapsed())
+            );
+            Err("Copy didn't register (nothing selected, or the app is too slow)".into())
         }
     }
-
-    if let Some(orig) = original {
-        let _ = clipboard.write_text(orig);
-    }
-    warn!(
-        "os_copy: gave up after {MAX_ATTEMPTS} attempts, total {:.1}ms",
-        ms(total_start.elapsed())
-    );
-    Err("Copy didn't register (nothing selected, or the app is too slow)".into())
 }
 
 // ---------------------------------------------------------------------------
