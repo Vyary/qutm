@@ -78,8 +78,8 @@ export const [dev, setDev, hydrateDev] = createPersistedSignal(
 );
 export const [league, setLeague, hydrateLeague] = createPersistedSignal(
   "league",
-  "Forbidden Rites",
-  "Forbidden Rites",
+  "Standard",
+  "Standard",
 );
 export const [autoWidgetWidth, setAutoWidgetWidth, hydrateAutoWidgetWidth] =
   createPersistedSignal("autoWidgetWidth", false, true);
@@ -247,7 +247,7 @@ function GeneralSettings() {
                 {league()}
               </summary>
               <ul class="menu dropdown-content bg-base-200 border border-base-content/5 rounded-box z-1 p-2 shadow-sm min-w-70">
-                <For each={["Forbidden Rites", "Runes of Aldur"] as const}>
+                <For each={["Standard", "Hardcore"] as const}>
                   {(choice) => (
                     <li>
                       <a

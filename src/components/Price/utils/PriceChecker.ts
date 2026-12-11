@@ -4,6 +4,7 @@ import { debug, info } from "@tauri-apps/plugin-log";
 import { RateLimiter, updateTimes } from "./RateLimiter";
 import { Item, Prices } from "./Types";
 import { league } from "@/components/Settings/Settings";
+import pkg from "../../../../package.json";
 
 export interface Listing {
   indexed: string;
@@ -92,7 +93,9 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
     {
       method: "POST",
       headers: {
+        Accept: "application/json",
         "Content-Type": "application/json",
+        "User-Agent": `Qutm/${pkg.version} (contact: https://qutm.app)`,
       },
       body: query,
     },
@@ -122,7 +125,8 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
     {
       method: "GET",
       headers: {
-        "Content-Type": "application/json",
+        Accept: "application/json",
+        "User-Agent": `Qutm/${pkg.version} (contact: https://qutm.app)`,
       },
     },
   );

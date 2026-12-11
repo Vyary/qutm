@@ -132,6 +132,7 @@ const fetchOverviews = async (league: string) => {
   const ep: overviewPrices = {};
 
   for (const data of exchanges) {
+    if (data.lines.length <= 0) continue;
     const exaltedPrice = data.core.rates["exalted"];
     const chaosPrice = data.core.rates["chaos"];
 
@@ -158,6 +159,7 @@ const fetchOverviews = async (league: string) => {
   }
 
   for (const data of uniques) {
+    if (data.lines.length <= 0) continue;
     const exaltedPrice = data.core.rates["exalted"];
     const chaosPrice = data.core.rates["chaos"];
 

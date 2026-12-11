@@ -2,6 +2,7 @@ import { error, info } from "@tauri-apps/plugin-log";
 import { fetch } from "@tauri-apps/plugin-http";
 import { store } from "@/lib/Store";
 import { createStore } from "solid-js";
+import pkg from "../../../../package.json";
 
 export interface ApiResponse {
   result: StatCategory[];
@@ -24,19 +25,16 @@ export type Mods = Record<string, Record<string, string>>;
 export const [mods, setMods] = createStore<Mods>({});
 
 export const fetchMods = async () => {
-  const headers = new Headers({
-    "User-Agent":
-      "Mozilla/5.0 (X11; Linux x86_64; rv:156.0) Gecko/20100101 Firefox/156.0",
-    Accept: "application/json",
-  });
-
   try {
     info("fetching mods");
     const response = await fetch(
       `https://www.pathofexile.com/api/trade2/data/stats`,
       {
         method: "GET",
-        headers,
+        headers: {
+          Accept: "application/json",
+          "User-Agent": `Qutm/${pkg.version} (contact: https://qutm.app)`,
+        },
       },
     );
 
