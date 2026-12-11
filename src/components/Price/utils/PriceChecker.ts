@@ -103,6 +103,12 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
 
   info(`search request took: ${(performance.now() - s).toFixed(2)}ms`);
 
+  const retryAfter = Number(searchReq.headers.get("retry-after"));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) {
+    info(`retry-after is hit: ${retryAfter}s`);
+    return { prices: [], timeout: retryAfter * 1000 };
+  }
+
   const ipLimits = searchReq.headers.get("x-rate-limit-ip");
   const ipState = searchReq.headers.get("x-rate-limit-ip-state");
 
