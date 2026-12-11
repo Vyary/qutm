@@ -5,6 +5,7 @@ import { RateLimiter, updateTimes } from "./RateLimiter";
 import { Item, Prices } from "./Types";
 import { league } from "@/components/Settings/Settings";
 import pkg from "../../../../package.json";
+import { checkMods } from "./Mods";
 
 export interface Listing {
   indexed: string;
@@ -55,6 +56,7 @@ function StaticTimeAgo(timestamp: string) {
 export const OverviewsPrice = async (item: Item): Promise<Prices[]> => {
   let s = performance.now();
   await checkOverviews();
+  await checkMods();
   info(`checking overviews took: ${(performance.now() - s).toFixed(2)}ms`);
   if (item.name === undefined) return [];
   const itemO = overviews[item.name.value];
