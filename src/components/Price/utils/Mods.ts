@@ -1,8 +1,9 @@
 import { error, info } from "@tauri-apps/plugin-log";
 import { fetch } from "@tauri-apps/plugin-http";
 import { store } from "@/lib/Store";
-import { createStore } from "solid-js";
+import { createSignal, createStore } from "solid-js";
 import pkg from "../../../../package.json";
+import { league } from "@/components/Settings/Settings";
 
 export interface ApiResponse {
   result: StatCategory[];
@@ -23,6 +24,7 @@ export interface StatEntry {
 export type Mods = Record<string, Record<string, string>>;
 
 export const [mods, setMods] = createStore<Mods>({});
+const [modsLeague, setModsLeague] = createSignal("");
 
 export const fetchMods = async () => {
   try {
@@ -61,18 +63,36 @@ export const fetchMods = async () => {
   }
 };
 
+export const saveMods = async (mods: Mods, league: string) => {
+  await store.set("mods", mods);
+  await store.set("modsLeague", league);
+  await store.save();
+  info("mods saved");
+};
+
+const refreshMods = async () => {
+  const l = league();
+  const newMods = await fetchMods();
+  setMods(() => newMods || {});
+  saveMods(newMods || {}, l);
+};
+
 export const loadMods = async () => {
-  const m = await store.get<Mods>("mods");
+  const [m, l] = await Promise.all([
+    store.get<Mods>("mods"),
+    store.get<string>("modsLeague"),
+  ]);
   if (m) setMods(() => m);
+  if (l) setModsLeague(() => l);
+
   if (!m) {
-    const newMods = await fetchMods();
-    setMods(() => newMods || {});
-    saveMods(newMods || {});
+    await refreshMods();
   }
 };
 
-export const saveMods = async (mods: Mods) => {
-  await store.set("mods", mods);
-  await store.save();
-  info("mods saved");
+export const checkMods = async () => {
+  info(`mods league: ${modsLeague()}, league: ${league()}`);
+  if (modsLeague() != league()) {
+    await refreshMods();
+  }
 };
