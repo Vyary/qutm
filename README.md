@@ -12,7 +12,9 @@
 
 A lightweight, transparent overlay that guides you through the campaign without missing quests, items, or rewards.
 
-Qutm is built to be **simple and lightweight**, with **Linux as a main focus** (Windows and macOS builds are published too). It sticks to the essentials: a campaign zone guide, layout maps, and quick price checks. No account and no telemetry.
+Qutm is built to be **simple and lightweight**, with **Linux & Windows as a main focus** (macOS builds are published too). It sticks to the essentials: a campaign zone guide, layout maps, and quick price checks. No account and no telemetry.
+
+> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 ## Features
 
@@ -52,7 +54,9 @@ Linux is the main focus. Windows and macOS builds are also available, and compat
 2. Set the overlay shortcut
 3. Choose your widgets and league (optionally take the guided tour)
 
-Qutm only reads `Client.txt` and the item text you copy when you press the price check shortcut. It does not read game memory, inject code, or automate inputs, and it follows GGG's Terms of Service.
+Qutm reads `Client.txt` to show or hide the overlay and track your current zone. When you press the price-check or inventory-scan shortcut, it sends a single `Ctrl+C` to the focused window and reads the clipboard once for the hovered item. The only other synthetic input is `Alt+Tab`, used when you click the overlay to return to the game.
+
+Qutm does not read game memory, inject code, capture the screen, or collect telemetry.
 
 ## Other tools
 
