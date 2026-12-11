@@ -83,8 +83,8 @@ export const [dev, setDev, hydrateDev] = createPersistedSignal(
 );
 export const [league, setLeague, hydrateLeague] = createPersistedSignal(
   "league",
-  "Standard",
-  "Standard",
+  "Conquerors of Wraeclast",
+  "Conquerors of Wraeclast",
 );
 export const [autoWidgetWidth, setAutoWidgetWidth, hydrateAutoWidgetWidth] =
   createPersistedSignal("autoWidgetWidth", false, true);
@@ -128,7 +128,7 @@ export function Settings() {
           <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
             Settings
           </h2>
-          <span class="text-xs text-base-content/50">v0.9.5</span>
+          <span class="text-xs text-base-content/50">v0.9.6</span>
         </div>
         <span class="text-xs text-base-content/40">Esc to close</span>
       </header>
@@ -261,7 +261,16 @@ function GeneralSettings() {
                 {league()}
               </summary>
               <ul class="menu dropdown-content bg-base-200 border border-base-content/5 rounded-box z-1 p-2 shadow-sm min-w-70">
-                <For each={["Standard", "Hardcore"] as const}>
+                <For
+                  each={
+                    [
+                      "Conquerors of Wraeclast",
+                      "HC Conquerors of Wraeclast",
+                      "Standard",
+                      "Hardcore",
+                    ] as const
+                  }
+                >
                   {(choice) => (
                     <li>
                       <a
