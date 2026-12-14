@@ -128,7 +128,7 @@ export function Settings() {
           <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
             Settings
           </h2>
-          <span class="text-xs text-base-content/50">v0.9.6</span>
+          <span class="text-xs text-base-content/50">v0.9.7</span>
         </div>
         <span class="text-xs text-base-content/40">Esc to close</span>
       </header>
@@ -394,7 +394,7 @@ function WidgetsSettings() {
             </div>
             <ShortcutRecorder
               name="scanAndAdd"
-              description="Scan and add item to the inventory system"
+              description="Scan and add item to the inventory"
             />
           </Show>
         </Card>

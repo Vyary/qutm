@@ -8,7 +8,10 @@ export const [shortcuts, setShortcuts] = createStore<Record<string, string>>(
   {},
 );
 export const [errors, setErrors] = createStore<Record<string, boolean>>({});
-const handlers = new Map<string, { action: () => void; global: boolean }>();
+export const handlers = new Map<
+  string,
+  { action: () => void; global: boolean }
+>();
 const users = new Map<string, number>();
 
 const registerShortcut = async (
@@ -53,7 +56,11 @@ const unregisterShortcut = async (shortcut: string) => {
   }
 };
 
-export const updateShortcut = async (name: string, shortcut: string) => {
+export const updateShortcut = async (
+  name: string,
+  shortcut: string,
+  global?: boolean,
+) => {
   const previous = shortcuts[name];
   await unregisterShortcut(previous);
 
@@ -63,7 +70,12 @@ export const updateShortcut = async (name: string, shortcut: string) => {
     return;
   }
 
-  await registerShortcut(name, shortcut, h.global, h.action);
+  await registerShortcut(
+    name,
+    shortcut,
+    global != undefined ? global : h.global,
+    h.action,
+  );
 };
 
 export const createShortcut = (
