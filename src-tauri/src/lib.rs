@@ -298,8 +298,16 @@ fn is_kde_wayland() -> bool {
         && var("XDG_SESSION_TYPE") == "wayland"
 }
 
+// The AppImage puts its bundled libraries on LD_LIBRARY_PATH, which breaks
+// system tools like dbus-send.
+fn system_command(program: &str) -> Command {
+    let mut command = Command::new(program);
+    command.env_remove("LD_LIBRARY_PATH");
+    command
+}
+
 fn rule_installed() -> bool {
-    Command::new("kreadconfig6")
+    system_command("kreadconfig6")
         .args([
             "--file",
             "kwinrulesrc",
@@ -320,7 +328,7 @@ fn should_offer_kwin_rule() -> bool {
 
 #[tauri::command]
 fn install_kwin_rule() -> Result<(), String> {
-    let out = Command::new("bash")
+    let out = system_command("bash")
         .args(["-euc", SCRIPT])
         .output()
         .map_err(|e| e.to_string())?;
