@@ -394,7 +394,7 @@ function WidgetsSettings() {
             </div>
             <ShortcutRecorder
               name="scanAndAdd"
-              description="Scan and add item to the inventory system"
+              description="Scan and add item to the inventory"
             />
           </Show>
         </Card>
