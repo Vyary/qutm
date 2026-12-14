@@ -2,7 +2,279 @@ export const ITEM_CLASSES: Record<
   string,
   { id: string; type: string; categories?: string[] }
 > = {
-  // ARMOUR STATS + REQUIREMENTS + QUALITY
+  // ONE HANDED WEAPONS
+  Claws: {
+    id: "weapon.claw",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "One Handed Weapons",
+      "Claws",
+    ],
+  },
+  Daggers: {
+    id: "weapon.dagger",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "One Handed Weapons",
+      "Daggers",
+    ],
+  },
+  Wands: {
+    id: "weapon.wand",
+    type: "caster",
+    categories: [
+      "Wand or Staff",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Caster Weapon",
+      "One Handed Weapons",
+      "Wands",
+    ],
+  },
+  "One Hand Swords": {
+    id: "weapon.onesword",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "One Handed Weapons",
+      "One Hand Swords",
+    ],
+  },
+  "One Hand Axes": {
+    id: "weapon.oneaxe",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "One Handed Weapons",
+      "One Hand Axes",
+    ],
+  },
+  "One Hand Maces": {
+    id: "weapon.onemace",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "One Handed Weapons",
+      "One Hand Maces",
+      "One Hand Mace or Quarterstaff",
+      "One Hand Mace, Two Hand Mace or Talisman",
+    ],
+  },
+  Sceptres: {
+    id: "weapon.sceptre",
+    type: "weapon",
+    categories: [
+      "All Equipment",
+      "Sceptres",
+      "Weapon",
+      "Caster Weapon",
+      "One Handed Weapons",
+    ],
+  },
+  Spears: {
+    id: "weapon.spear",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Spears",
+      "One Handed Weapons",
+      "Crossbow, Bow or Spear",
+      "Quarterstaff or Spear",
+    ],
+  },
+  Flails: {
+    id: "weapon.flail",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "One Handed Weapons",
+      "Flails",
+    ],
+  },
+
+  // TWO HANDED WEAPONS
+  Bows: {
+    id: "weapon.bow",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Two Handed Weapons",
+      "Bows",
+      "Crossbow, Bow or Spear",
+    ],
+  },
+  Staves: {
+    id: "weapon.staff",
+    type: "caster",
+    categories: [
+      "Wand or Staff",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Caster Weapon",
+      "Two Handed Weapons",
+      "Staves",
+    ],
+  },
+  "Two Hand Swords": {
+    id: "weapon.twosword",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Two Handed Weapons",
+      "Two Hand Swords",
+    ],
+  },
+  "Two Hand Axes": {
+    id: "weapon.twoaxe",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Two Handed Weapons",
+      "Two Hand Axes",
+    ],
+  },
+  "Two Hand Maces": {
+    id: "weapon.twomace",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Two Handed Weapons",
+      "Two Hand Maces",
+      "One Hand Mace, Two Hand Mace or Talisman",
+    ],
+  },
+  Quarterstaves: {
+    id: "weapon.warstaff",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Two Handed Weapons",
+      "Quarterstaves",
+      "One Hand Mace or Quarterstaff",
+      "Quarterstaff or Spear",
+    ],
+  },
+  Crossbows: {
+    id: "weapon.crossbow",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Two Handed Weapons",
+      "Crossbows",
+      "Crossbow, Bow or Spear",
+    ],
+  },
+  Traps: {
+    id: "weapon.trap",
+    type: "weapon",
+    categories: ["All Equipment", "Weapon", "Two Handed Weapons", "Traps"],
+  },
+  Talismans: {
+    id: "weapon.talisman",
+    type: "weapon",
+    categories: [
+      "Martial Weapon",
+      "All Equipment",
+      "Martial Weapon, Wand or Staff",
+      "Weapon",
+      "Two Handed Weapons",
+      "Talismans",
+      "One Hand Mace, Two Hand Mace or Talisman",
+    ],
+  },
+
+  // OFF-HAND
+  Quivers: {
+    id: "armour.quiver",
+    type: "quiver",
+    categories: ["Quivers", "Off-hand", "All Equipment"],
+  },
+  "Tower Shields": {
+    id: "armour.shield",
+    type: "armour",
+    categories: [
+      "Tower Shields",
+      "Shields",
+      "Shields and Bucklers",
+      "Off-hand",
+      "Armour",
+      "All Equipment",
+    ],
+  },
+  Bucklers: {
+    id: "armour.buckler",
+    type: "armour",
+    categories: [
+      "Bucklers",
+      "Shields",
+      "Shields and Bucklers",
+      "Off-hand",
+      "Armour",
+      "All Equipment",
+    ],
+  },
+  "Crest Shields": {
+    id: "armour.shield",
+    type: "armour",
+    categories: [
+      "Crest Shields",
+      "Shields",
+      "Shields and Bucklers",
+      "Off-hand",
+      "Armour",
+      "All Equipment",
+    ],
+  },
+  Foci: {
+    id: "armour.focus",
+    type: "armour",
+    categories: ["Foci", "Off-hand", "Armour", "All Equipment"],
+  },
+
+  // ARMOUR
   Helmets: {
     id: "armour.helmet",
     type: "armour",
@@ -23,160 +295,32 @@ export const ITEM_CLASSES: Record<
     type: "armour",
     categories: ["Boots", "Armour", "All Equipment"],
   },
-  Foci: {
-    id: "armour.focus",
-    type: "armour",
-    categories: ["Foci", "Armour", "All Equipment"],
+
+  // JEWELLERY
+  Amulets: {
+    id: "accessory.amulet",
+    type: "accessory",
+    categories: ["Amulets", "Jewellery", "All Equipment"],
   },
-  Shields: {
-    id: "armour.shield",
-    type: "armour",
-    categories: ["Shields", "Shields and Bucklers", "Armour", "All Equipment"],
+  Rings: {
+    id: "accessory.ring",
+    type: "accessory",
+    categories: ["Rings", "Jewellery", "All Equipment"],
   },
-  Bucklers: {
-    id: "armour.buckler",
-    type: "armour",
-    categories: ["Bucklers", "Shields and Bucklers", "Armour", "All Equipment"],
+  Belts: {
+    id: "accessory.belt",
+    type: "belt",
+    categories: ["Belts", "Jewellery", "All Equipment"],
   },
 
-  // WEAPON STATS + REQUIREMENTS + QUALITY
-  "One Hand Maces": {
-    id: "weapon.onemace",
-    type: "weapon",
-    categories: [
-      "Martial Weapon",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "One Hand Maces",
-      "One Hand Mace or Quarterstaff",
-      "One Hand Mace, Two Hand Mace or Talisman",
-    ],
-  },
-  "Two Hand Maces": {
-    id: "weapon.twomace",
-    type: "weapon",
-    categories: [
-      "Martial Weapon",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Two Hand Maces",
-      "One Hand Mace, Two Hand Mace or Talisman",
-    ],
-  },
-  Sceptres: {
-    id: "weapon.sceptre",
-    type: "weapon",
-    categories: ["All Equipment", "Sceptres", "Weapon", "Caster Weapon"],
-  },
-  Talismans: {
-    id: "weapon.talisman",
-    type: "weapon",
-    categories: [
-      "Martial Weapon",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Talismans",
-      "One Hand Mace, Two Hand Mace or Talisman",
-    ],
-  },
-  Spears: {
-    id: "weapon.spear",
-    type: "weapon",
-    categories: [
-      "Martial Weapon",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Spears",
-      "Crossbow, Bow or Spear",
-      "Quarterstaff or Spear",
-    ],
-  },
-  Quarterstaves: {
-    id: "weapon.warstaff",
-    type: "weapon",
-    categories: [
-      "Martial Weapon",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Quarterstaves",
-      "One Hand Mace or Quarterstaff",
-      "Quarterstaff or Spear",
-    ],
-  },
-  Bows: {
-    id: "weapon.bow",
-    type: "weapon",
-    categories: [
-      "Martial Weapon",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Bows",
-      "Crossbow, Bow or Spear",
-    ],
-  },
-  Crossbows: {
-    id: "weapon.crossbow",
-    type: "weapon",
-    categories: [
-      "Martial Weapon",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Crossbows",
-      "Crossbow, Bow or Spear",
-    ],
-  },
-
-  // REQUIREMENTS
+  // OTHER / REQUIREMENTS
   Augment: { id: "currency.rune", type: "augment" },
-  Belts: { id: "accessory.belt", type: "belt" },
-  Quivers: { id: "armour.quiver", type: "quiver" },
-
-  // REQUIREMENTS + QUALITY
-  Staves: {
-    id: "weapon.staff",
-    type: "caster",
-    categories: [
-      "Wand or Staff",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Caster Weapon",
-      "Staves",
-    ],
-  },
-  Wands: {
-    id: "weapon.wand",
-    type: "caster",
-    categories: [
-      "Wand or Staff",
-      "All Equipment",
-      "Martial Weapon, Wand or Staff",
-      "Weapon",
-      "Caster Weapon",
-      "Wands",
-    ],
-  },
-  Amulets: { id: "accessory.amulet", type: "accessory" },
-  Rings: { id: "accessory.ring", type: "accessory" },
   "Skill Gems": { id: "gem.activegem", type: "gem" },
   "Life Flasks": { id: "flask.life", type: "flask" },
   "Mana Flasks": { id: "flask.mana", type: "flask" },
   Charms: { id: "flask.charm", type: "charm" },
-
-  // QUALITY
   Jewels: { id: "jewel", type: "jewel" },
-
-  // Waystones
   Waystones: { id: "map.waystone", type: "waystone" },
-
-  // --- NO QUALITY / NO ATTRIBUTE REQUIREMENTS ---
   "Stackable Currency": { id: "", type: "currency" },
   "Support Gems": { id: "gem.supportgem", type: "support" },
   Relics: { id: "sanctum.relic", type: "relic" },
