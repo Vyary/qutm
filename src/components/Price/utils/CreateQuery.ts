@@ -28,7 +28,11 @@ export const findModId = (modType: string, modText: string) => {
   warn(`[${modType}][${modText}] -> no id found`);
 };
 
-const modIdExceptions = (id: string, category: string): string => {
+const modIdExceptions = (
+  id: string,
+  category: string,
+  rarity: string,
+): string => {
   // explicit.stat_2704225257 - is never used
   if (id == "explicit.stat_2704225257") {
     return "explicit.stat_3981240776";
@@ -134,6 +138,20 @@ const modIdExceptions = (id: string, category: string): string => {
     id = "skill.blink";
   }
 
+  // # to all Attributes
+  if (
+    id == "explicit.stat_2897413282" &&
+    (category == "Body Armours" || category == "Amulets") &&
+    rarity == "Unique"
+  ) {
+    id = "explicit.stat_1379411836";
+  }
+
+  // #% more Spell Damage
+  if (id == "explicit.stat_3217704906" && category == "Staves") {
+    id = "explicit.stat_586295982";
+  }
+
   return id;
 };
 
@@ -207,13 +225,14 @@ const toStatFilter = (mod: ItemMod, id: string) => ({
 
 export const buildStats = (item: Item): PoeStatGroup[] => {
   const category = item.TypeFilters.filters.category.value;
+  const rarity = item.TypeFilters.filters.rarity?.value || "Normal";
 
   return [
     {
       type: "and",
       filters: [
         ...item.skill.map((m) =>
-          toStatFilter(m, modIdExceptions(m.id, category)),
+          toStatFilter(m, modIdExceptions(m.id, category, rarity)),
         ),
         ...item.enhancement.map((m) => toStatFilter(m, m.id)),
         ...item.implicit.map((m) => toStatFilter(m, m.id)),
@@ -223,7 +242,7 @@ export const buildStats = (item: Item): PoeStatGroup[] => {
     {
       type: "and",
       filters: item.explicit.map((m) => {
-        let id = modIdExceptions(m.id, category);
+        let id = modIdExceptions(m.id, category, rarity);
 
         if (m.fractured && !m.fractured.disabled) {
           id = findModId("fractured", m.mod) ?? id;
