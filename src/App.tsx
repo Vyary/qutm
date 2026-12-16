@@ -19,7 +19,7 @@ import {
 import { Zone, showZone } from "./components/Zone/Zone";
 import { Layout, showLayout } from "./components/Layout/Layout";
 import { Price, showPrice } from "./components/Price/Price";
-import { closeOverlay } from "./lib/CloseOverlay";
+import { closeOverlay, setCloseOverlay } from "./lib/CloseOverlay";
 import { invoke } from "@tauri-apps/api/core";
 import { Inventory, showInventory } from "./components/Inventory/Inventory";
 import { SetupFlow, showSetup } from "./components/Settings/SetupFlow";
@@ -118,6 +118,7 @@ function App() {
             if (closeOverlay()) {
               invoke("alt_tab");
               enablePassthrough();
+              setCloseOverlay(false);
             }
           }}
         />
