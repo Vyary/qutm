@@ -1,21 +1,20 @@
 import { Show } from "solid-js";
 import { formatForDisplay } from "@tanstack/hotkeys";
 import { createHotkeyRecorder } from "@/lib/Hotkeys";
-import { handlers, shortcuts, updateShortcut } from "@/lib/Shortcut";
+import { shortcuts, updateShortcut } from "@/lib/Shortcut";
 
 export function ShortcutRecorder(props: { name: string; description: string }) {
   const shortcut = () => shortcuts[props.name];
   const recorder = createHotkeyRecorder({
     onRecord: (hotkey) => updateShortcut(props.name, formatForDisplay(hotkey)),
   });
-  const handler = () => handlers.get(props.name);
 
   return (
     <div class="flex items-start justify-between gap-3">
       <div class="flex flex-col items-start gap-2">
         <div class="tooltip tooltip-right" data-tip={props.description}>
           <kbd class="kbd kbd-md min-w-20 justify-center border-base-content/15 bg-base-200/70 font-mono shadow-sm">
-            {shortcut()}
+            {shortcut()?.key}
           </kbd>
         </div>
         <label
@@ -24,10 +23,14 @@ export function ShortcutRecorder(props: { name: string; description: string }) {
         >
           <input
             type="checkbox"
-            checked={handler()?.global}
+            checked={shortcut()?.global}
             class="toggle toggle-primary toggle-xs"
             onChange={(e) =>
-              updateShortcut(props.name, shortcut(), e.currentTarget.checked)
+              updateShortcut(
+                props.name,
+                shortcut()?.key,
+                e.currentTarget.checked,
+              )
             }
           />
           <span class="text-xs font-medium uppercase tracking-wider opacity-50">
