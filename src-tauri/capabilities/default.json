@@ -16,6 +16,7 @@
     "store:default",
     "global-shortcut:allow-register",
     "global-shortcut:allow-unregister",
+    "global-shortcut:allow-is-registered",
     "core:app:allow-default-window-icon",
     "dialog:default",
     "process:default",
