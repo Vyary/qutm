@@ -3,7 +3,14 @@ import {
   register,
   unregister,
 } from "@tauri-apps/plugin-global-shortcut";
-import { createEffect, createRoot, createStore, onSettled } from "solid-js";
+import {
+  createEffect,
+  createRoot,
+  createStore,
+  onSettled,
+  snapshot,
+  untrack,
+} from "solid-js";
 import { showOverlay } from "./ShowOverlay";
 import { error, info } from "@tauri-apps/plugin-log";
 import { store } from "./Store";
@@ -52,13 +59,6 @@ const unregisterShortcut = async (key: string) => {
   }
 };
 
-const syncShortcuts = (showOverlay: boolean) => {
-  for (const [sc, scv] of Object.entries(shortcuts)) {
-    if (showOverlay && !scv.global) registerShortcut(sc, scv);
-    if (!showOverlay && !scv.global) unregisterShortcut(scv.key);
-  }
-};
-
 const cleanUp = async (name: string) => {
   await store.set(`${name}Sc`, shortcuts[name]);
   info(`saved sc: ${shortcuts[name].key}`);
@@ -69,9 +69,24 @@ const cleanUp = async (name: string) => {
 
 createRoot(() => {
   createEffect(
-    () => showOverlay(),
-    (showOverlay) => {
-      syncShortcuts(showOverlay);
+    () => {
+      const visible = showOverlay();
+      const list = untrack(() =>
+        Object.entries(shortcuts).map(([name, sc]) => ({
+          name,
+          key: sc.key,
+          global: sc.global,
+          action: sc.action,
+        })),
+      );
+      return { visible, list };
+    },
+    ({ visible, list }) => {
+      for (const sc of list) {
+        if (sc.global) continue;
+        if (visible) registerShortcut(sc.name, sc);
+        else unregisterShortcut(sc.key);
+      }
     },
   );
 
@@ -81,7 +96,7 @@ createRoot(() => {
 
     getCurrentWindow()
       .onCloseRequested(async () => {
-        for (const name of Object.keys(shortcuts)) {
+        for (const name of Object.keys(snapshot(shortcuts))) {
           await cleanUp(name);
         }
       })
