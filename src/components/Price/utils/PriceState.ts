@@ -1,5 +1,5 @@
 import { overviewPrice, overviews } from "@/lib/Overviews";
-import { createSignal, createStore } from "solid-js";
+import { createSignal, createStore, deep, reconcile, untrack } from "solid-js";
 import { Item, Prices } from "./Types";
 import { invoke } from "@tauri-apps/api/core";
 import { error, info } from "@tauri-apps/plugin-log";
@@ -86,7 +86,10 @@ export const scanItem = async () => {
     const itemStruct = parseItem(itemCopy);
     info(`parsed item: \n${JSON.stringify(itemStruct)}`);
 
-    setItem(() => applyDps(itemStruct));
+    setItem((s) => {
+      untrack(() => deep(s));
+      reconcile(applyDps(itemStruct), null)(s);
+    });
     disablePassthrough();
 
     getPrice();
