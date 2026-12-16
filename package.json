@@ -1,6 +1,6 @@
 {
   "name": "qutm",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "",
   "type": "module",
   "scripts": {
@@ -14,8 +14,8 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@solidjs/web": "^2.0.4",
-    "@tanstack/hotkeys": "^0.42.0",
+    "@solidjs/web": "^2.0.5",
+    "@tanstack/hotkeys": "^1.0.0",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-clipboard-manager": "~2.5.0",
     "@tauri-apps/plugin-dialog": "~2.9.0",
@@ -29,20 +29,20 @@
     "@tauri-apps/plugin-updater": "~2.14.1",
     "dompurify": "^3.5.1",
     "driver.js": "^1.14.0",
-    "solid-js": "^2.0.4"
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.1",
     "@solidjs/vite-plugin": "^3.0.1",
-    "@solidjs/diagnostics": "^2.0.4",
+    "@solidjs/diagnostics": "^2.0.5",
     "@solidjs/start-devtools": "^1.0.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "tailwindcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
     "eslint-plugin-solid": "~0.20.1",
-    "oxlint": "~1.96.0",
+    "oxlint": "~1.98.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.4"
   }
 }
