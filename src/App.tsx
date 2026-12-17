@@ -47,8 +47,8 @@ function App() {
   };
 
   const onLoad = async () => {
-    getCurrentWindow()
-      .maximize()
+    invoke("cover_monitor")
+      .catch((e) => error(String(e)))
       .then(() => enablePassthrough())
       .finally(() => {
         setStartComplete(true);

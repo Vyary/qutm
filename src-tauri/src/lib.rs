@@ -4,7 +4,7 @@ use std::process::Command;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::AppHandle;
-use tauri::{Emitter, Window};
+use tauri::{Emitter, PhysicalSize, WebviewWindow, Window};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_log::log::{info, warn};
 use tokio::fs::File;
@@ -287,6 +287,34 @@ async fn alt_tab() -> Result<(), String> {
 }
 
 // ---------------------------------------------------------------------------
+// cover_monitor: stretch the overlay over the game without losing "on top"
+// ---------------------------------------------------------------------------
+
+fn is_x11() -> bool {
+    cfg!(target_os = "linux") && std::env::var("XDG_SESSION_TYPE").is_ok_and(|t| t == "x11")
+}
+
+// Muffin (Cinnamon) and Mutter ignore "always on top" for maximized windows, so
+// on X11 the window is sized by hand instead. They also make a window of exactly
+// the monitor's size fullscreen, which hides the panel: hence one pixel less.
+#[tauri::command]
+fn cover_monitor(window: WebviewWindow) -> Result<(), String> {
+    let err = |e: tauri::Error| e.to_string();
+    let monitor = if is_x11() {
+        window.current_monitor().map_err(err)?
+    } else {
+        None
+    };
+    let Some(monitor) = monitor else {
+        return window.maximize().map_err(err);
+    };
+
+    let size = PhysicalSize::new(monitor.size().width, monitor.size().height - 1);
+    window.set_position(*monitor.position()).map_err(err)?;
+    window.set_size(size).map_err(err)
+}
+
+// ---------------------------------------------------------------------------
 // apply kwin rule for Arch so they overlay is on top
 // ---------------------------------------------------------------------------
 
@@ -369,6 +397,7 @@ pub fn run() {
             tail_file,
             os_copy,
             alt_tab,
+            cover_monitor,
             should_offer_kwin_rule,
             install_kwin_rule
         ])
