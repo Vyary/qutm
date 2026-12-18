@@ -131,13 +131,16 @@ export function Inventory() {
               >
                 {(item, i) => {
                   const name = createMemo(() => item()[0]);
+                  const quantity = createMemo(() => item()[1]);
                   const ovItem = createMemo(() => overviews[name()]);
                   const maxC = createMemo(
                     () =>
                       (ovItem()?.maxVolumeCurrency ?? "divine") as
                         "exalted" | "divine" | "chaos",
                   );
-                  const price = createMemo(() => ovItem()?.prices[maxC()] ?? 0);
+                  const price = createMemo(
+                    () => (ovItem()?.prices[maxC()] ?? 0) * quantity(),
+                  );
 
                   return (
                     <tr class="border-b border-base-content/5 transition-colors hover:bg-base-content/5">

@@ -226,7 +226,7 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
   }
 
   if ((showPrice() && category === "complete") || category === "price") {
-    setItem(() => ring);
+    setItem((s) => reconcile(ring(), null)(s));
 
     steps.push({
       element: "#price",
@@ -301,7 +301,7 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
   return steps;
 };
 
-const ring = {
+const ring = () => ({
   TypeFilters: {
     filters: {
       category: { value: "Rings", disabled: false },
@@ -329,4 +329,4 @@ const ring = {
   runes: [],
   type: { value: "Ring", disabled: false },
   name: { value: "Kalandra's Touch", disabled: false },
-};
+});
