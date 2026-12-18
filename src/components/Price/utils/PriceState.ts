@@ -9,7 +9,7 @@ import { OverviewsPrice, PriceCheck } from "./PriceChecker";
 import { createQuery } from "./CreateQuery";
 import { parseItem } from "./ParseItem";
 
-export const emptyItem = {
+export const emptyItem = () => ({
   TypeFilters: { filters: { category: { value: "", disabled: true } } },
   EquipmentFilters: { filters: {}, disabled: true },
   ReqFilters: { filters: {}, disabled: true },
@@ -20,9 +20,9 @@ export const emptyItem = {
   explicit: [],
   skill: [],
   runes: [],
-};
+});
 
-export const [item, setItem] = createStore<Item>(emptyItem);
+export const [item, setItem] = createStore<Item>(emptyItem());
 export const [prices, setPrices] = createSignal<Prices[]>([]);
 export const [ovPrice, setOvPrice] = createSignal(false);
 export const [timeout, setTimeoutLeft] = createSignal(0);

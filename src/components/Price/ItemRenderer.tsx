@@ -10,7 +10,14 @@ import { createQuery } from "./utils/CreateQuery.ts";
 import { enablePassthrough } from "@/lib/Passthrough.ts";
 import { error } from "@tauri-apps/plugin-log";
 import { overviews } from "@/lib/Overviews.ts";
-import { Accessor, For, onSettled, Show, StoreSetter } from "solid-js";
+import {
+  Accessor,
+  For,
+  onSettled,
+  reconcile,
+  Show,
+  StoreSetter,
+} from "solid-js";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { ITEM_CLASSES } from "./utils/ItemClasses.ts";
 import { league } from "../Settings/Settings.tsx";
@@ -332,7 +339,7 @@ function CloseButton(props: { setItem: StoreSetter<Item> }) {
   return (
     <button
       class="btn btn-circle btn-ghost btn-sm text-base-content/40 hover:text-error hover:bg-error/10"
-      onClick={() => props.setItem(() => emptyItem)}
+      onClick={() => props.setItem((s) => reconcile(emptyItem(), null)(s))}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

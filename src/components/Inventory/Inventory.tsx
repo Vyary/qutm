@@ -1,4 +1,11 @@
-import { createMemo, For, onSettled, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  createStore,
+  For,
+  onSettled,
+  Show,
+} from "solid-js";
 import { WidgetBase } from "../WidgetBase";
 import {
   copyName,
@@ -20,7 +27,11 @@ export const [showInventory, setShowInventory, hydrateInventory] =
   createPersistedSignal("showInventory", false, false);
 
 export function Inventory() {
-  createShortcut("scanAndAdd", "F5", false, scanAndAdd);
+  const [showPanel, setShowPanel] = createSignal(true);
+  createShortcut("scanAndAdd", "F5", false, () => {
+    scanAndAdd();
+    setShowPanel(true);
+  });
 
   const onLoad = () => {
     loadInventory();
@@ -53,7 +64,7 @@ export function Inventory() {
   });
 
   return (
-    <Show when={filtered().length > 0}>
+    <Show when={filtered().length > 0 && showPanel()}>
       <WidgetBase
         id="inventory"
         name="inventory"
@@ -79,14 +90,34 @@ export function Inventory() {
                 <th class="text-right text-xs font-medium uppercase tracking-wider text-base-content/50">
                   Value
                 </th>
-                <th class="w-8" />
+                <th class="w-8">
+                  <button
+                    class="btn btn-circle btn-ghost btn-sm text-base-content/40 hover:text-error hover:bg-error/10"
+                    onClick={() => setShowPanel(() => false)}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  </button>
+                </th>
               </tr>
             </thead>
 
             <tbody id="inventory-body">
               <For
                 each={inventoryTopTen()}
-                keyed={(item) => item}
+                keyed={(item) => item[0]}
                 fallback={
                   <tr>
                     <td
@@ -103,10 +134,10 @@ export function Inventory() {
                   const ovItem = createMemo(() => overviews[name()]);
                   const maxC = createMemo(
                     () =>
-                      ovItem().maxVolumeCurrency as
+                      (ovItem()?.maxVolumeCurrency ?? "divine") as
                         "exalted" | "divine" | "chaos",
                   );
-                  const price = createMemo(() => ovItem().prices[maxC()]);
+                  const price = createMemo(() => ovItem()?.prices[maxC()] ?? 0);
 
                   return (
                     <tr class="border-b border-base-content/5 transition-colors hover:bg-base-content/5">
@@ -118,7 +149,7 @@ export function Inventory() {
                         <div class="flex items-center gap-2">
                           <div class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-base-content/5">
                             <img
-                              src={`https://web.poecdn.com/${ovItem().image}`}
+                              src={`${ovItem()?.image ?? ""}`}
                               alt=""
                               class="h-6 w-6 object-contain"
                             />
@@ -138,7 +169,7 @@ export function Inventory() {
 
                       <td>
                         <span class="badge badge-ghost badge-sm whitespace-nowrap">
-                          {ovItem().category}
+                          {ovItem()?.category}
                         </span>
                       </td>
 

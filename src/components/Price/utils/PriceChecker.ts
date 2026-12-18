@@ -103,6 +103,8 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
     },
   );
 
+  info(`searchReq: ${JSON.stringify(searchReq)}`);
+
   info(`search request took: ${(performance.now() - s).toFixed(2)}ms`);
 
   const retryAfter = Number(searchReq.headers.get("retry-after"));
@@ -121,6 +123,8 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
   info(`updateTimes took: ${(performance.now() - s).toFixed(2)}ms`);
 
   const sqData: SearchResult = await searchReq.json();
+
+  info(`searchReq: ${JSON.stringify(sqData)}`);
 
   if (!sqData.result) {
     return { prices: [], timeout: 0 };

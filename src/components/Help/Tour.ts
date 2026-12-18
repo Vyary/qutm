@@ -1,5 +1,5 @@
 import { Driver, driver, DriveStep } from "driver.js";
-import { createSignal, flush } from "solid-js";
+import { createSignal, flush, reconcile } from "solid-js";
 import "driver.js/dist/driver.css";
 import "./driver-theme.css";
 import { showZone } from "../Zone/Zone";
@@ -79,7 +79,7 @@ const cleanUp = () => {
     }
   }
   if (showLayout()) changeLayout(prevZone);
-  if (showPrice()) setItem(() => emptyItem);
+  if (showPrice()) setItem((s) => reconcile(emptyItem(), null)(s));
   if (showInventory() && invWasEmpty) {
     clearInventory();
     invWasEmpty = false;
