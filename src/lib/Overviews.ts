@@ -1,5 +1,5 @@
 import { error, info } from "@tauri-apps/plugin-log";
-import { createSignal, createStore } from "solid-js";
+import { createSignal, createStore, reconcile } from "solid-js";
 import { store } from "./Store";
 import { fetch } from "@tauri-apps/plugin-http";
 import { league } from "@/components/Settings/Settings";
@@ -204,7 +204,9 @@ const refreshOverview = async () => {
   inflight = (async () => {
     try {
       const data = await fetchOverviews(lg);
-      setOverviews(() => data);
+      setOverviews((s) => {
+        reconcile(data, null)(s);
+      });
       setOverviewsLeague(lg);
       await saveOverviews(data, lg);
     } catch (e) {
@@ -217,20 +219,29 @@ const refreshOverview = async () => {
   return inflight;
 };
 
-export const loadOverviews = async () => {
-  const [savedTs, cached, savedLeague] = await Promise.all([
-    store.get<number>("timestamp"),
-    store.get<overviewPrices>("overviews"),
-    store.get<string>("overviewLeague"),
-  ]);
+let loading: Promise<void> | undefined;
 
-  if (savedTs) setTs(savedTs);
-  if (savedLeague) setOverviewsLeague(savedLeague);
-  if (cached) setOverviews(() => cached);
+export const loadOverviews = () =>
+  (loading ??= (async () => {
+    const [savedTs, cached, savedLeague] = await Promise.all([
+      store.get<number>("timestamp"),
+      store.get<overviewPrices>("overviews"),
+      store.get<string>("overviewLeague"),
+    ]);
 
-  if (!cached || isStale(savedTs) || savedLeague !== league())
-    await refreshOverview();
-};
+    if (savedTs) setTs(savedTs);
+    if (savedLeague) setOverviewsLeague(savedLeague);
+    if (cached)
+      setOverviews((s) => {
+        reconcile(cached, null)(s);
+      });
+
+    if (!cached || isStale(savedTs) || savedLeague !== league())
+      await refreshOverview();
+  })().catch((e) => {
+    error(`overview load failed: ${e}`);
+    loading = undefined;
+  }));
 
 export const checkOverviews = async () => {
   info(`overviews league: ${overviewsLeague()}, league: ${league()}`);

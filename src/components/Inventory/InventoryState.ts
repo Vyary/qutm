@@ -2,7 +2,7 @@ import { overviews } from "@/lib/Overviews";
 import { store } from "@/lib/Store";
 import { invoke } from "@tauri-apps/api/core";
 import { error, info } from "@tauri-apps/plugin-log";
-import { createMemo, createStore, snapshot } from "solid-js";
+import { createMemo, createStore, reconcile, snapshot } from "solid-js";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { togglePassthrough } from "@/lib/Passthrough";
 
@@ -17,13 +17,13 @@ export const filtered = createMemo(() =>
 );
 
 const sorted = () =>
-  filtered().sort(
+  [...filtered()].sort(
     (a, b) =>
-      b[1] * overviews[b[0]]?.prices.divine -
-      a[1] * overviews[a[0]]?.prices.divine,
+      b[1] * (overviews[b[0]]?.prices.divine ?? 0) -
+      a[1] * (overviews[a[0]]?.prices.divine ?? 0),
   );
 
-export const inventoryTopTen = () => sorted().slice(0, 10);
+export const inventoryTopTen = createMemo(() => sorted().slice(0, 10));
 
 export const inventoryTotal = createMemo(() => {
   const totals: Record<string, number> = { exalted: 0, chaos: 0, divine: 0 };
@@ -31,17 +31,10 @@ export const inventoryTotal = createMemo(() => {
   for (const [key, quantity] of filtered()) {
     const item = overviews[key];
     const maxCurr = item.maxVolumeCurrency;
+    const bucket =
+      maxCurr === "exalted" || maxCurr === "chaos" ? maxCurr : "divine";
 
-    const basePrice =
-      item.prices[
-        maxCurr == "exalted"
-          ? "exalted"
-          : maxCurr == "chaos"
-            ? "chaos"
-            : "divine"
-      ] ?? 0;
-
-    totals[maxCurr] += quantity * basePrice;
+    totals[bucket] += quantity * (item.prices[bucket] ?? 0);
   }
 
   return {
@@ -53,7 +46,10 @@ export const inventoryTotal = createMemo(() => {
 
 export const addItem = (item: { name: string; quantity: number }) => {
   const overview = overviews[item.name];
-  if (!overview?.prices) return;
+  if (!overview?.prices) {
+    info(`inventory: skipped unknown item "${item.name}"`);
+    return;
+  }
 
   setInventory((s) => {
     s[item.name] = item.quantity;
@@ -68,7 +64,10 @@ export const removeItem = (name: string) => {
 
 export const clearInventory = async () => {
   await store.delete("inventory");
-  setInventory(() => ({}));
+  await store.save();
+  setInventory((s) => {
+    reconcile({}, null)(s);
+  });
 };
 
 export const saveInventory = async () => {
@@ -81,7 +80,10 @@ export const loadInventory = () =>
   (loading ??= store
     .get<inventoryRecord>("inventory")
     .then((inv) => {
-      if (inv) setInventory(() => inv);
+      if (inv)
+        setInventory((s) => {
+          reconcile(inv, null)(s);
+        });
     })
     .catch((e) => {
       error(String(e));
@@ -99,15 +101,17 @@ const simpleParseItem = (itemString: string) => {
     quantity: 1,
   };
 
-  item.name = lines[2];
+  if (lines.length < 3 || !lines[2] || lines[2].startsWith("---")) return item;
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  const isUnique = lines[1] === "Rarity: Unique";
+  item.name = isUnique ? `${lines[2]} ${lines[3] ?? ""}`.trim() : lines[2];
 
+  for (const line of lines) {
     if (line.startsWith("Stack Size: ")) {
       const match = line.match(/Stack Size:\s*([\d,]+)/);
       if (match) {
-        item.quantity = parseInt(match[1].replace(/,/g, ""), 10);
+        const quantity = parseInt(match[1].replace(/,/g, ""), 10);
+        if (Number.isFinite(quantity)) item.quantity = quantity;
       }
 
       break;
