@@ -118,11 +118,6 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
 
     setFetchStep(2);
 
-    if (!searchReq.ok) {
-      setFetching(false);
-      return { prices: [], timeout: 0 };
-    }
-
     const retryAfter = Number(searchReq.headers.get("retry-after"));
     if (Number.isFinite(retryAfter) && retryAfter > 0) {
       info(`retry-after is hit: ${retryAfter}s`);
@@ -133,6 +128,11 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
     const ipState = searchReq.headers.get("x-rate-limit-ip-state");
     updateTimes(ipState ?? "0:10:0,0:60:0,0:300:0,0:21600:0");
     info(`updateTimes took: ${(performance.now() - s).toFixed(2)}ms`);
+
+    if (!searchReq.ok) {
+      setFetching(false);
+      return { prices: [], timeout: 0 };
+    }
 
     setFetchStep(3);
 
