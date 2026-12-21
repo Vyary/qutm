@@ -78,7 +78,11 @@ const modIdExceptions = (
   }
 
   // # to Armour / # to Armour (Local)
-  if (id == "explicit.stat_809229260" && category != "Belts") {
+  if (
+    id == "explicit.stat_809229260" &&
+    category != "Belts" &&
+    category != "Bows"
+  ) {
     return "explicit.stat_3484657501";
   }
 
@@ -148,8 +152,33 @@ const modIdExceptions = (
   }
 
   // #% more Spell Damage
-  if (id == "explicit.stat_3217704906" && category == "Staves") {
+  if (id == "explicit.stat_3217704906" && category == "Wands") {
     id = "explicit.stat_586295982";
+  }
+
+  // #% more Spell Damage
+  if (id == "explicit.stat_3217704906" && category == "Staves") {
+    id = "explicit.stat_2886964002";
+  }
+
+  // Blood Magic on jewel and uniques is different
+  if (id == "explicit.stat_3831171903|5" && category != "Jewels") {
+    id = "explicit.stat_2801937280";
+  }
+
+  // Enemies in your Presence are Blinded - 2 variants body and helmet
+  if (id == "explicit.stat_1464727508" && category != "Helmets") {
+    id = "explicit.stat_2080373320";
+  }
+
+  // Vaal Pact
+  if (id == "explicit.stat_3831171903|20" && category != "Jewels") {
+    id = "explicit.stat_2257118425";
+  }
+
+  // Unwavering Stance
+  if (id == "explicit.stat_3831171903|3" && category != "Jewels") {
+    id = "explicit.stat_1683578560";
   }
 
   return id;
