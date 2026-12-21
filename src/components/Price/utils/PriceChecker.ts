@@ -6,6 +6,7 @@ import { Item, Prices } from "./Types";
 import { league } from "@/components/Settings/Settings";
 import pkg from "../../../../package.json";
 import { checkMods } from "./Mods";
+import { createSignal } from "solid-js";
 
 export interface Listing {
   indexed: string;
@@ -36,6 +37,10 @@ export interface PriceCheckResult {
   prices: Prices[];
   timeout: number;
 }
+
+export const [fetching, setFetching] = createSignal(false);
+export const [fetchStep, setFetchStep] = createSignal(0);
+export const maxFetchSteps = 6;
 
 function StaticTimeAgo(timestamp: string) {
   const past = Date.parse(timestamp);
@@ -82,12 +87,16 @@ export const OverviewsPrice = async (item: Item): Promise<Prices[]> => {
 };
 
 export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
+  setFetchStep(0);
+  setFetching(true);
   let s = performance.now();
   const rateLimit = RateLimiter();
   if (rateLimit) {
     return { prices: [], timeout: rateLimit };
   }
   info(`ratelimiter took: ${(performance.now() - s).toFixed(2)}ms`);
+
+  setFetchStep(1);
 
   s = performance.now();
   const searchReq = await fetch(
@@ -103,8 +112,7 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
     },
   );
 
-  info(`searchReq: ${JSON.stringify(searchReq)}`);
-
+  setFetchStep(2);
   info(`search request took: ${(performance.now() - s).toFixed(2)}ms`);
 
   const retryAfter = Number(searchReq.headers.get("retry-after"));
@@ -122,13 +130,15 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
   updateTimes(ipState ?? "0:10:0,0:60:0,0:300:0,0:21600:0");
   info(`updateTimes took: ${(performance.now() - s).toFixed(2)}ms`);
 
-  const sqData: SearchResult = await searchReq.json();
+  setFetchStep(3);
 
-  info(`searchReq: ${JSON.stringify(sqData)}`);
+  const sqData: SearchResult = await searchReq.json();
 
   if (!sqData.result) {
     return { prices: [], timeout: 0 };
   }
+
+  setFetchStep(4);
 
   s = performance.now();
   const searchRes = await fetch(
@@ -146,6 +156,8 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
 
   const srData: SearchResponse = await searchRes.json();
 
+  setFetchStep(5);
+
   s = performance.now();
   const prices = srData?.result?.map((r) => {
     return {
@@ -155,6 +167,9 @@ export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
     };
   });
   info(`price conversion took: ${(performance.now() - s).toFixed(2)}ms`);
+
+  setFetchStep(6);
+  setFetching(false);
 
   if (prices?.length) {
     return { prices: prices, timeout: 0 };
