@@ -17,6 +17,7 @@ import { ItemRenderer } from "./ItemRenderer";
 import { createShortcut } from "@/lib/Shortcut";
 import { loadMods } from "./utils/Mods";
 import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
+import { fetching, fetchStep } from "./utils/PriceChecker";
 
 export const [showPrice, setShowPrice, hydratePrice] = createPersistedSignal(
   "showPrice",
@@ -56,6 +57,8 @@ export function Price() {
           timeout={timeout}
           getPrice={getPrice}
           ovPrice={ovPrice}
+          fetching={fetching}
+          fetchStep={fetchStep}
         />
       </WidgetBase>
     </Show>

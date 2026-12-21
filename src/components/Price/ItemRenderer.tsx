@@ -22,6 +22,7 @@ import { JSX } from "@solidjs/web/jsx-runtime";
 import { ITEM_CLASSES } from "./utils/ItemClasses.ts";
 import { league } from "../Settings/Settings.tsx";
 import { emptyItem } from "./utils/PriceState.ts";
+import { maxFetchSteps } from "./utils/PriceChecker.ts";
 
 interface ItemRendererProps {
   item: Item;
@@ -30,6 +31,8 @@ interface ItemRendererProps {
   timeout: Accessor<number>;
   getPrice: () => void;
   ovPrice: Accessor<boolean>;
+  fetching: Accessor<boolean>;
+  fetchStep: Accessor<number>;
 }
 
 type GroupType =
@@ -397,6 +400,21 @@ function FlagBadge(props: { item: Item; setItem: StoreSetter<Item> }) {
         );
       }}
     </For>
+  );
+}
+
+function FetchIndicator(props: {
+  fetching: Accessor<boolean>;
+  fetchStep: Accessor<number>;
+}) {
+  return (
+    <Show when={props.fetching()}>
+      <progress
+        class="progress progress-primary h-1 w-full"
+        value={props.fetchStep()}
+        max={maxFetchSteps}
+      />
+    </Show>
   );
 }
 
@@ -827,7 +845,15 @@ export function ItemRenderer(props: ItemRendererProps) {
         </div>
       </Show>
 
-      <For each={props.prices()}>
+      <For
+        each={props.prices()}
+        fallback={
+          <FetchIndicator
+            fetching={props.fetching}
+            fetchStep={props.fetchStep}
+          />
+        }
+      >
         {(p) => (
           <div class="flex justify-between px-1">
             <span class="">
