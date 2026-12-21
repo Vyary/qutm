@@ -1,6 +1,6 @@
 import { checkOverviews, overviews, ts } from "@/lib/Overviews";
 import { fetch } from "@tauri-apps/plugin-http";
-import { debug, info } from "@tauri-apps/plugin-log";
+import { error, info } from "@tauri-apps/plugin-log";
 import { RateLimiter, updateTimes } from "./RateLimiter";
 import { Item, Prices } from "./Types";
 import { league } from "@/components/Settings/Settings";
@@ -40,7 +40,7 @@ export interface PriceCheckResult {
 
 export const [fetching, setFetching] = createSignal(false);
 export const [fetchStep, setFetchStep] = createSignal(0);
-export const maxFetchSteps = 6;
+export const maxFetchSteps = 8;
 
 function StaticTimeAgo(timestamp: string) {
   const past = Date.parse(timestamp);
@@ -87,93 +87,107 @@ export const OverviewsPrice = async (item: Item): Promise<Prices[]> => {
 };
 
 export const PriceCheck = async (query: string): Promise<PriceCheckResult> => {
+  setFetching(false);
   setFetchStep(0);
-  setFetching(true);
-  let s = performance.now();
-  const rateLimit = RateLimiter();
-  if (rateLimit) {
-    return { prices: [], timeout: rateLimit };
-  }
-  info(`ratelimiter took: ${(performance.now() - s).toFixed(2)}ms`);
+  try {
+    setFetching(true);
+    let s = performance.now();
 
-  setFetchStep(1);
+    const rateLimit = RateLimiter();
+    if (rateLimit) {
+      return { prices: [], timeout: rateLimit };
+    }
+    info(`ratelimiter took: ${(performance.now() - s).toFixed(2)}ms`);
 
-  s = performance.now();
-  const searchReq = await fetch(
-    `https://www.pathofexile.com/api/trade2/search/poe2/${league()}`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        "User-Agent": `Qutm/${pkg.version} (contact: https://qutm.app)`,
+    setFetchStep(1);
+
+    s = performance.now();
+    const searchReq = await fetch(
+      `https://www.pathofexile.com/api/trade2/search/poe2/${league()}`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "User-Agent": `Qutm/${pkg.version} (contact: https://qutm.app)`,
+        },
+        body: query,
       },
-      body: query,
-    },
-  );
+    );
+    info(`search request took: ${(performance.now() - s).toFixed(2)}ms`);
 
-  setFetchStep(2);
-  info(`search request took: ${(performance.now() - s).toFixed(2)}ms`);
+    setFetchStep(2);
 
-  const retryAfter = Number(searchReq.headers.get("retry-after"));
-  if (Number.isFinite(retryAfter) && retryAfter > 0) {
-    info(`retry-after is hit: ${retryAfter}s`);
-    return { prices: [], timeout: retryAfter * 1000 };
-  }
+    if (!searchReq.ok) {
+      setFetching(false);
+      return { prices: [], timeout: 0 };
+    }
 
-  const ipLimits = searchReq.headers.get("x-rate-limit-ip");
-  const ipState = searchReq.headers.get("x-rate-limit-ip-state");
+    const retryAfter = Number(searchReq.headers.get("retry-after"));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+      info(`retry-after is hit: ${retryAfter}s`);
+      return { prices: [], timeout: retryAfter * 1000 };
+    }
 
-  debug(`rate limits: ${ipLimits} -> ${ipState}`);
+    s = performance.now();
+    const ipState = searchReq.headers.get("x-rate-limit-ip-state");
+    updateTimes(ipState ?? "0:10:0,0:60:0,0:300:0,0:21600:0");
+    info(`updateTimes took: ${(performance.now() - s).toFixed(2)}ms`);
 
-  s = performance.now();
-  updateTimes(ipState ?? "0:10:0,0:60:0,0:300:0,0:21600:0");
-  info(`updateTimes took: ${(performance.now() - s).toFixed(2)}ms`);
+    setFetchStep(3);
 
-  setFetchStep(3);
+    const sqData: SearchResult = await searchReq.json();
 
-  const sqData: SearchResult = await searchReq.json();
+    setFetchStep(4);
 
-  if (!sqData.result) {
+    if (!sqData.result) {
+      setFetching(false);
+      return { prices: [], timeout: 0 };
+    }
+
+    setFetchStep(5);
+
+    s = performance.now();
+    const searchRes = await fetch(
+      "https://www.pathofexile.com/api/trade2/fetch/" +
+        sqData?.result?.slice(0, 10).join(","),
+      {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          "User-Agent": `Qutm/${pkg.version} (contact: https://qutm.app)`,
+        },
+      },
+    );
+    info(`search result took: ${(performance.now() - s).toFixed(2)}ms`);
+
+    setFetchStep(6);
+
+    const srData: SearchResponse = await searchRes.json();
+
+    setFetchStep(7);
+
+    s = performance.now();
+    const prices = srData?.result?.map((r) => {
+      return {
+        amount: r.listing.price.amount,
+        currency: r.listing.price.currency,
+        listed: StaticTimeAgo(r.listing.indexed),
+      };
+    });
+    info(`price conversion took: ${(performance.now() - s).toFixed(2)}ms`);
+
+    setFetchStep(8);
+
+    if (prices?.length) {
+      return { prices: prices, timeout: 0 };
+    }
+
+    setFetching(false);
+    return { prices: [], timeout: 0 };
+  } catch (e) {
+    setFetching(false);
+    error(`failed to get prices: ${e}`);
     return { prices: [], timeout: 0 };
   }
-
-  setFetchStep(4);
-
-  s = performance.now();
-  const searchRes = await fetch(
-    "https://www.pathofexile.com/api/trade2/fetch/" +
-      sqData?.result?.slice(0, 10).join(","),
-    {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        "User-Agent": `Qutm/${pkg.version} (contact: https://qutm.app)`,
-      },
-    },
-  );
-  info(`search result took: ${(performance.now() - s).toFixed(2)}ms`);
-
-  const srData: SearchResponse = await searchRes.json();
-
-  setFetchStep(5);
-
-  s = performance.now();
-  const prices = srData?.result?.map((r) => {
-    return {
-      amount: r.listing.price.amount,
-      currency: r.listing.price.currency,
-      listed: StaticTimeAgo(r.listing.indexed),
-    };
-  });
-  info(`price conversion took: ${(performance.now() - s).toFixed(2)}ms`);
-
-  setFetchStep(6);
-  setFetching(false);
-
-  if (prices?.length) {
-    return { prices: prices, timeout: 0 };
-  }
-
-  return { prices: [], timeout: 0 };
 };
