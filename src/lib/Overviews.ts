@@ -75,15 +75,12 @@ const EXCHANGE_CATEGORIES = [
   "Delirium",
   "Breach",
   "Verisium",
+  "Forgemarks",
 ];
 const UNIQUE_CATEGORIES = [
-  "UniqueWeapons",
-  "UniqueArmours",
-  "UniqueAccessories",
-  "UniqueFlasks",
-  "UniqueCharms",
-  "UniqueJewels",
   "UniqueSanctumRelics",
+  "UniqueTablets",
+  "PrecursorTablets",
 ];
 const TWELVE_HOURS = 12 * 60 * 60 * 1000;
 
@@ -164,7 +161,7 @@ const fetchOverviews = async (league: string) => {
     const chaosPrice = data.core.rates["chaos"];
 
     for (const item of data.lines) {
-      ep[item.itemId] = {
+      ep[item.name] = {
         id: item.itemId,
         name: item.name,
         base: item.baseType,

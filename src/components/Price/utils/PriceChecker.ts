@@ -63,7 +63,9 @@ export const OverviewsPrice = async (item: Item): Promise<Prices[]> => {
   await checkOverviews();
   await checkMods();
   info(`checking overviews took: ${(performance.now() - s).toFixed(2)}ms`);
+
   if (item.name === undefined) return [];
+
   const itemO = overviews[item.name.value];
   if (itemO) {
     const maxCurr = itemO.maxVolumeCurrency;
