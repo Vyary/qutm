@@ -5,13 +5,14 @@ on:
     tags:
       - "v*"
 
+env:
+  TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+  TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
 jobs:
   publish-tauri:
     permissions:
       contents: write
-    env:
-      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     strategy:
       fail-fast: false
       matrix:
@@ -20,10 +21,10 @@ jobs:
             args: '--target aarch64-apple-darwin'
           - platform: 'macos-latest'
             args: '--target x86_64-apple-darwin'
-          - platform: 'ubuntu-24.04'
-            args: ''
-          - platform: 'ubuntu-24.04-arm'
-            args: ''
+          - platform: 'ubuntu-22.04'
+            args: '--bundles deb,rpm'
+          - platform: 'ubuntu-22.04-arm'
+            args: '--bundles deb,rpm'
           - platform: 'windows-latest'
             args: ''
 
@@ -32,21 +33,13 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: install dependencies (ubuntu only)
-        if: matrix.platform == 'ubuntu-24.04' || matrix.platform == 'ubuntu-24.04-arm' # This must match the platform value defined above.
+        if: startsWith(matrix.platform, 'ubuntu')
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            build-essential \
-            curl \
-            wget \
-            file \
-            libxdo-dev \
-            libssl-dev \
-            librsvg2-dev \
-            libayatana-appindicator3-dev \
-            libglib2.0-dev \
-            pkg-config
+            libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev \
+            libssl-dev librsvg2-dev libayatana-appindicator3-dev \
+            libglib2.0-dev pkg-config
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -81,3 +74,108 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  appimage:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, arch: x86_64 }
+          - { runner: ubuntu-22.04-arm, arch: aarch64 }
+    runs-on: ${{ matrix.runner }}
+    container: ghcr.io/pkgforge-dev/archlinux:latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare container
+        uses: pkgforge-dev/anylinux-setup-action@v6
+
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel git curl wget file patchelf strace xorg-server-xvfb \
+            rust bun nodejs webkit2gtk-4.1 gtk3 libayatana-appindicator \
+            librsvg xdotool openssl
+          get-debloated-pkgs --add-common --prefer-nano
+
+      - name: Build the binary
+        run: |
+          bun install
+          bun run tauri build --no-bundle
+
+      - name: Make AppImage
+        run: |
+          set -eu
+          VERSION=$(node -p "require('./package.json').version")
+          export VERSION ARCH=${{ matrix.arch }}
+          export OUTPATH="$PWD/dist-appimage"
+          export OUTNAME="Qutm_${VERSION}_${ARCH}.AppImage"
+          export DESKTOP="$PWD/qutm.desktop"
+          export ICON="$PWD/qutm.png"
+          export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*${ARCH}.AppImage.zsync"
+          export DEPLOY_OPENGL=1
+
+          cp 'src-tauri/icons/128x128@2x.png' "$ICON"
+          printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Qutm' \
+            'Comment=Path of Exile 2 Overlay' 'Exec=qutm' 'Icon=qutm' \
+            'Categories=Game;Utility;' 'Terminal=false' > "$DESKTOP"
+
+          # the tray library is loaded at runtime, so it must be listed here
+          quick-sharun src-tauri/target/release/qutm \
+            /usr/lib/libayatana-appindicator3.so*
+          quick-sharun --make-appimage
+          quick-sharun --test "$OUTPATH"/*.AppImage
+
+      - name: Check the bundled glibc
+        run: |
+          set -eu
+          LIBC=$(find AppDir -name libc.so.6 | head -n 1)
+          test -n "$LIBC" || { echo "glibc was not bundled"; exit 1; }
+          VER=$(grep -aoE 'release version [0-9]+\.[0-9]+' "$LIBC" | head -n 1 | awk '{print $3}')
+          echo "Bundled glibc: $VER"
+          test "$(printf '2.39\n%s\n' "$VER" | sort -V | head -n 1)" = 2.39
+
+      - name: Sign for the Tauri updater
+        run: |
+          bun run tauri signer sign --app-version "$(node -p "require('./package.json').version")" "$(ls "$PWD"/dist-appimage/*.AppImage)"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: appimage-${{ matrix.arch }}
+          path: |
+            dist-appimage/*.AppImage
+            dist-appimage/*.AppImage.sig
+            dist-appimage/*.zsync
+
+  # one job, so the two architectures do not overwrite each other's latest.json
+  attach-appimage:
+    needs: [publish-tauri, appimage]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: appimage-*
+          merge-multiple: true
+
+      - name: Upload AppImages and update latest.json
+        run: |
+          set -euo pipefail
+          shopt -s nullglob # .zsync files may not exist
+          TAG="$GITHUB_REF_NAME"
+          gh release upload "$TAG" *.AppImage *.sig *.zsync --clobber
+          gh release download "$TAG" -p latest.json --clobber
+          for ARCH in x86_64 aarch64; do
+            FILE=$(ls *_"$ARCH".AppImage)
+            URL="https://github.com/$GH_REPO/releases/download/$TAG/$FILE"
+            jq --arg a "linux-$ARCH" --arg url "$URL" --rawfile sig "$FILE.sig" \
+              '.platforms[$a] = {signature: ($sig|rtrimstr("\n")), url: $url}
+               | .platforms[$a + "-appimage"] = .platforms[$a]' \
+              latest.json > tmp.json
+            mv tmp.json latest.json
+          done
+          gh release upload "$TAG" latest.json --clobber
