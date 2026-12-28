@@ -22,6 +22,7 @@ import { setShowPrice } from "@/components/Price/Price";
 import { setShowInventory } from "@/components/Inventory/Inventory";
 import { updateCheck } from "@/components/Updater";
 import { resetSession } from "@/components/Sessions/SessionsState";
+import { exportTowns, importTowns } from "@/components/Zone/utils/Towns";
 
 export async function trayIcon() {
   try {
@@ -49,6 +50,16 @@ export async function trayIcon() {
           id: "import_layouts",
           text: "Import Layouts",
           action: importLayouts,
+        },
+        {
+          id: "export_towns",
+          text: "Export Towns",
+          action: exportTowns,
+        },
+        {
+          id: "import_towns",
+          text: "Import Towns",
+          action: importTowns,
         },
       ],
     });
