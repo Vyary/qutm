@@ -13,6 +13,7 @@ import { hydratePrice } from "@/components/Price/Price";
 import { hydrateInventory } from "@/components/Inventory/Inventory";
 import { hydrateUpdate } from "@/components/Updater";
 import { hydrateSession } from "@/components/Sessions/Sessions";
+import { hydrateNotes } from "@/components/Notes/Notes";
 
 export function createPersistedSignal<T>(key: string, initial: T, def: T) {
   const [value, setValue] = createSignal<T>(initial as Exclude<T, Function>);
@@ -44,5 +45,6 @@ export const HydratePersistedSignals = async () => {
     hydratePrice(),
     hydrateInventory(),
     hydrateSession(),
+    hydrateNotes(),
   ]);
 };

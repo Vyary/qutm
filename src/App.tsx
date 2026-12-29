@@ -28,6 +28,7 @@ import { error, info } from "@tauri-apps/plugin-log";
 import { activeTour } from "./components/Help/Tour";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
 import { Session, showSession } from "./components/Sessions/Sessions";
+import { Notes, showNotes } from "./components/Notes/Notes";
 import {
   initZoneChecker,
   loadProfiles,
@@ -159,6 +160,10 @@ function App() {
 
         <Guard name="Session" show={showSession()}>
           <Session />
+        </Guard>
+
+        <Guard name="Notes" show={showNotes()}>
+          <Notes />
         </Guard>
 
         <Guard name="Settings" show={showSettings()}>
