@@ -19,6 +19,13 @@ struct AreaInfo {
     code: String,
 }
 
+fn parse_zone_name(line: &str) -> Option<&str> {
+    let rest = line.split_once("[SCENE] Set Source [")?.1;
+    let name = rest.split_once(']')?.0.trim();
+
+    (!name.is_empty() && name != "(null)").then_some(name)
+}
+
 fn parse_area(line: &str) -> Option<AreaInfo> {
     let rest = line.split_once("Generating level ")?.1;
     let (level, rest) = rest.split_once(" area \"")?;
@@ -123,12 +130,16 @@ async fn tail_file(window: Window, file_path: String) -> Result<(), String> {
             continue;
         }
 
+        if let Some(zone_name) = parse_zone_name(&line) {
+            let _ = window.emit("zone-name", zone_name);
+        }
+
         if let Some(show) = parse_overlay(&line) {
             let _ = window.emit("show-overlay", show);
-        } else if let Some(level_up) = parse_level_up(&line) {
-            let _ = window.emit("character-level-up", level_up);
         } else if let Some(area) = parse_area(&line) {
             let _ = window.emit("area-entered", area);
+        } else if let Some(level_up) = parse_level_up(&line) {
+            let _ = window.emit("character-level-up", level_up);
         } else if let Some(quote) = parse_quote(&line) {
             let _ = window.emit("log-quote", quote);
         }

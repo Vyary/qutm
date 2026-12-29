@@ -13,7 +13,12 @@ import {
   isTaskDone,
   stopQuoteTracker,
 } from "./utils/Content";
-import { loadTowns, towns } from "./utils/Towns";
+import {
+  initTownTracker,
+  loadTowns,
+  stopTownTracker,
+  towns,
+} from "./utils/Towns";
 import { loadGuide, saveGuide } from "./utils/Guide";
 import { initCharacterTracker, stopCharacterTracker } from "./utils/Character";
 import { ZoneEditor, ZoneEditorSettings } from "./ZoneEditor";
@@ -49,13 +54,16 @@ export function Zone() {
     loadGuide();
 
     initTracker();
+    initTownTracker();
     initCharacterTracker();
     initQuoteTracker();
   };
 
   const cleanUp = async () => {
     await saveGuide();
+
     await stopTracker();
+    await stopTownTracker();
     await stopCharacterTracker();
 
     stopQuoteTracker();
