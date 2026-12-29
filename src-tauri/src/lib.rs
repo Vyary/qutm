@@ -130,12 +130,14 @@ async fn tail_file(window: Window, file_path: String) -> Result<(), String> {
             continue;
         }
 
+        if let Some(zone_name) = parse_zone_name(&line) {
+            let _ = window.emit("zone-name", zone_name);
+        }
+
         if let Some(show) = parse_overlay(&line) {
             let _ = window.emit("show-overlay", show);
         } else if let Some(area) = parse_area(&line) {
             let _ = window.emit("area-entered", area);
-        } else if let Some(zone_name) = parse_zone_name(&line) {
-            let _ = window.emit("zone-name", zone_name);
         } else if let Some(level_up) = parse_level_up(&line) {
             let _ = window.emit("character-level-up", level_up);
         } else if let Some(quote) = parse_quote(&line) {

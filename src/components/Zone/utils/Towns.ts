@@ -29,6 +29,7 @@ export const initTownTracker = () => {
     if (!exists) {
       setTowns((s) => {
         s[zoneCode()] = e.payload;
+        info(`added new town ${e.payload}`);
       });
     }
   }).catch((e) => {
