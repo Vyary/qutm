@@ -120,21 +120,23 @@ export const updateShortcut = async (
   const prev = shortcuts[name];
   if (!prev) return;
 
+  const nextGlobal = global ?? prev.global;
+
   const isReg = await isRegistered(prev.key);
   if (isReg) await unregisterShortcut(prev.key);
 
-  if (global === true) {
+  setShortcuts((s) => {
+    s[name].key = shortcut;
+    s[name].global = nextGlobal;
+  });
+
+  if (nextGlobal || showOverlay()) {
     await registerShortcut(name, {
       key: shortcut,
-      global: global,
+      global: nextGlobal,
       action: prev.action,
     });
   }
-
-  setShortcuts((s) => {
-    s[name].key = shortcut;
-    s[name].global = global !== undefined ? global : prev.global;
-  });
 };
 
 export const createShortcut = (
@@ -152,17 +154,21 @@ export const createShortcut = (
       const saved = await store.get<Shortcut>(`${name}Sc`);
       const oldSc = await store.get<string>(name);
 
-      if (saved?.global ? saved.global : global)
+      const resolvedKey = saved?.key ? saved.key : shortcut;
+      const resolvedGlobal = saved?.global ?? global;
+
+      if (resolvedGlobal || showOverlay()) {
         registerShortcut(name, {
-          key: saved?.key ? saved.key : shortcut,
-          global: saved?.global != undefined ? saved.global : global,
+          key: resolvedKey,
+          global: resolvedGlobal,
           action: action,
         });
+      }
 
       setShortcuts((s) => {
         s[name] = {
-          key: saved?.key ? saved.key : shortcut,
-          global: saved?.global != undefined ? saved.global : global,
+          key: resolvedKey,
+          global: resolvedGlobal,
           action: action,
         };
       });
