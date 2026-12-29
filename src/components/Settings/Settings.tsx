@@ -10,6 +10,7 @@ import { setShowZone, showZone } from "../Zone/Zone";
 import { setShowLayout, showLayout } from "../Layout/Layout";
 import { setShowInventory, showInventory } from "../Inventory/Inventory";
 import { setShowPrice, showPrice } from "../Price/Price";
+import { setShowNotes, showNotes } from "../Notes/Notes";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { autoUpdate, setAutoUpdate } from "../Updater";
 import { WidgetToggle } from "./WidgetToggle";
@@ -119,7 +120,7 @@ export function Settings() {
   return (
     <div
       class={[
-        "absolute top-1/2 left-1/2 z-20 flex h-[min(780px,calc(100dvh-2rem))] w-[min(960px,95vw)] -translate-x-1/2 -translate-y-1/2 select-none flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-200 shadow-2xl",
+        "absolute top-1/2 left-1/2 z-20 flex h-[min(860px,calc(100dvh-2rem))] w-[min(960px,95vw)] -translate-x-1/2 -translate-y-1/2 select-none flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-200 shadow-2xl",
         { hidden: !showSettings() },
       ]}
     >
@@ -128,7 +129,7 @@ export function Settings() {
           <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
             Settings
           </h2>
-          <span class="text-xs text-base-content/50">v0.9.12</span>
+          <span class="text-xs text-base-content/50">v0.9.13</span>
         </div>
         <span class="text-xs text-base-content/40">Esc to close</span>
       </header>
@@ -330,44 +331,55 @@ function WidgetsSettings() {
   return (
     <div class="flex flex-col gap-4">
       <div class="grid grid-cols-2 items-start gap-4">
-        <Card title="Leveling">
-          <WidgetToggle
-            label="Zone"
-            description="Zone Widget showing text guide for act progression"
-            show={showZone}
-            setShow={setShowZone}
-          />
-          <Show when={showZone()}>
-            <div>
-              <button
-                class="btn btn-soft btn-sm"
-                onClick={() => {
-                  resetTracker();
-                  resetLayoutZone();
-                  resetCharacter();
-                  resetSession();
-                }}
-              >
-                Clear Progression
-              </button>
-            </div>
-          </Show>
-          <div class="border-t border-base-content/10" />
-          <WidgetToggle
-            label="Layout"
-            description="Layout Widget showing points of interest"
-            show={showLayout}
-            setShow={setShowLayout}
-          />
-          <div class="border-t border-base-content/10" />
-          <WidgetToggle
-            label="Session"
-            description="Tracks active playtime, excluding menus and alt-tabbing"
-            show={showSession}
-            setShow={setShowSession}
-            badge="Beta"
-          />
-        </Card>
+        <div class="flex flex-col gap-4">
+          <Card title="Leveling">
+            <WidgetToggle
+              label="Zone"
+              description="Zone Widget showing text guide for act progression"
+              show={showZone}
+              setShow={setShowZone}
+            />
+            <Show when={showZone()}>
+              <div>
+                <button
+                  class="btn btn-soft btn-sm"
+                  onClick={() => {
+                    resetTracker();
+                    resetLayoutZone();
+                    resetCharacter();
+                    resetSession();
+                  }}
+                >
+                  Clear Progression
+                </button>
+              </div>
+            </Show>
+            <div class="border-t border-base-content/10" />
+            <WidgetToggle
+              label="Layout"
+              description="Layout Widget showing points of interest"
+              show={showLayout}
+              setShow={setShowLayout}
+            />
+            <div class="border-t border-base-content/10" />
+            <WidgetToggle
+              label="Session"
+              description="Tracks active playtime, excluding menus and alt-tabbing"
+              show={showSession}
+              setShow={setShowSession}
+              badge="Beta"
+            />
+          </Card>
+          <Card title="Utility">
+            <WidgetToggle
+              label="Notes"
+              description="Keep notes or regexes"
+              show={showNotes}
+              setShow={setShowNotes}
+              badge="Beta"
+            />
+          </Card>
+        </div>
         <Card title="Item Price">
           <WidgetToggle
             label="Price"

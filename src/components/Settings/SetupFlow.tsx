@@ -13,6 +13,7 @@ import { startTour } from "../Help/Tour";
 import { setShowSession, showSession } from "../Sessions/Sessions";
 import { checkKwinRule, offerKwin } from "@/lib/KWin";
 import { KWinRuleCard } from "./KWinRuleCard";
+import { setShowNotes, showNotes } from "../Notes/Notes";
 
 const steps = [
   {
@@ -222,22 +223,34 @@ export function SetupFlow() {
                   badge="Beta"
                 />
               </Card>
-              <Card title="Item Pricing">
-                <WidgetToggle
-                  label="Price"
-                  description="Check Item Price"
-                  show={showPrice}
-                  setShow={setShowPrice}
-                />
-                <div class="border-t border-base-content/10" />
-                <WidgetToggle
-                  label="Inventory"
-                  description="Scan and View inventory prices"
-                  show={showInventory}
-                  setShow={setShowInventory}
-                  badge="Beta"
-                />
-              </Card>
+
+              <div class="flex flex-col gap-4">
+                <Card title="Item Pricing">
+                  <WidgetToggle
+                    label="Price"
+                    description="Check Item Price"
+                    show={showPrice}
+                    setShow={setShowPrice}
+                  />
+                  <div class="border-t border-base-content/10" />
+                  <WidgetToggle
+                    label="Inventory"
+                    description="Scan and View inventory prices"
+                    show={showInventory}
+                    setShow={setShowInventory}
+                    badge="Beta"
+                  />
+                </Card>
+                <Card title="Utility">
+                  <WidgetToggle
+                    label="Notes"
+                    description="Keep notes or regexes"
+                    show={showNotes}
+                    setShow={setShowNotes}
+                    badge="Beta"
+                  />
+                </Card>
+              </div>
             </div>
           </Show>
 
