@@ -23,7 +23,7 @@ fn parse_zone_name(line: &str) -> Option<&str> {
     let rest = line.split_once("[SCENE] Set Source [")?.1;
     let name = rest.split_once(']')?.0.trim();
 
-    (!name.is_empty() && name != "(null)").then_some(name)
+    (!name.is_empty() && name != "(null)" && name != "(unknown)").then_some(name)
 }
 
 fn parse_area(line: &str) -> Option<AreaInfo> {
