@@ -56,7 +56,8 @@ export const loadGuide = () =>
 
 export const addGroup = (zone: string) => {
   setGuide((s) => {
-    s[zone].guide.push({ tasks: [] });
+    s[zone] ??= { guide: [], quotes: {} };
+    s[zone].guide.push({ tasks: [{ text: "" }] });
   });
 };
 

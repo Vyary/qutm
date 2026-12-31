@@ -1,6 +1,6 @@
 import townsJson from "@/assets/towns.json";
 import { store } from "@/lib/Store";
-import { createSignal, createStore } from "solid-js";
+import { createSignal, createStore, flush } from "solid-js";
 import { error, info } from "@tauri-apps/plugin-log";
 import { listen } from "@tauri-apps/api/event";
 import { AreaEntered } from "./Tracker";
@@ -29,7 +29,7 @@ export const initTownTracker = () => {
     if (!exists) {
       setTowns((s) => {
         s[zoneCode()] = e.payload;
-        info(`added new town ${e.payload}`);
+        info(`-> added new town: ${e.payload} <-`);
       });
     }
   }).catch((e) => {
@@ -49,9 +49,11 @@ export const stopTownTracker = async () => {
   p2?.then((unlisten) => unlisten());
 };
 
-const saveTowns = async (t: Towns) => {
-  await store.set("towns", t);
+export const saveTowns = async () => {
+  flush();
+  await store.set("towns", towns);
   await store.save();
+  info("towns saved");
 };
 
 export const loadTowns = () =>
@@ -64,7 +66,7 @@ export const loadTowns = () =>
       }
 
       setTowns(() => townsJson);
-      saveTowns(townsJson);
+      saveTowns();
     })
     .catch((e) => {
       error(String(e));
@@ -116,7 +118,7 @@ export const importTowns = async () => {
     const file = JSON.parse(rawFile);
 
     setTowns(() => file);
-    saveTowns(file);
+    saveTowns();
   } catch (e) {
     error("importing towns: " + e);
   }

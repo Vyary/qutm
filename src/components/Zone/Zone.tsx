@@ -16,6 +16,7 @@ import {
 import {
   initTownTracker,
   loadTowns,
+  saveTowns,
   stopTownTracker,
   towns,
 } from "./utils/Towns";
@@ -61,6 +62,7 @@ export function Zone() {
 
   const cleanUp = async () => {
     await saveGuide();
+    await saveTowns();
 
     await stopTracker();
     await stopTownTracker();
