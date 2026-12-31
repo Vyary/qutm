@@ -49,6 +49,7 @@ const ICONS = [
   "myplayer",
   "ngamahu test",
   "quest",
+  "quest item",
   "raided camp",
   "rakiata trial",
   "rare monster",
