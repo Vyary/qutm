@@ -32,6 +32,7 @@ const ICONS = [
   "corpse",
   "crop circle",
   "conquerors",
+  "cells",
   "dark omen",
   "dryadic ritual",
   "empty",
